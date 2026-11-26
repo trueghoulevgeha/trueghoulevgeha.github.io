@@ -1,0 +1,2429 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Под напряжением — путеводитель начинающего электроэнергетика</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet"></noscript>
+<style>
+:root{
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+  --bg:#10141B; --panel:#1A212C; --panel2:#212A38; --text:#E7EAEE; --dim:#9AA5B4;
+  --accent:#E8B923; --accent-ink:#3A2C05; --accent2:#5FD3C4; --danger:#E1523D;
+  --border:#2A3340; --shadow:0 10px 30px rgba(0,0,0,.35);
+}
+:root:not([data-theme="light"]) { color-scheme: dark; }
+@media (prefers-color-scheme: light){
+  :root:not([data-theme="dark"]){
+    --bg:#EEF0F3; --panel:#FFFFFF; --panel2:#F4F6F8; --text:#171B21; --dim:#525F6C;
+    --accent:#B9820A; --accent-ink:#FFFFFF; --accent2:#0E7C74; --danger:#B93424;
+    --border:#D8DCE2; --shadow:0 10px 24px rgba(20,25,35,.08);
+    color-scheme: light;
+  }
+}
+:root[data-theme="light"]{
+  --bg:#EEF0F3; --panel:#FFFFFF; --panel2:#F4F6F8; --text:#171B21; --dim:#525F6C;
+  --accent:#B9820A; --accent-ink:#FFFFFF; --accent2:#0E7C74; --danger:#B93424;
+  --border:#D8DCE2; --shadow:0 10px 24px rgba(20,25,35,.08);
+  color-scheme: light;
+}
+html{scroll-padding-top:calc(72px + env(safe-area-inset-top,0px)); scroll-behavior:smooth;}
+*{box-sizing:border-box;}
+body{
+  margin:0; background:var(--bg); color:var(--text);
+  font-family:'IBM Plex Sans','Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;
+  line-height:1.55; -webkit-font-smoothing:antialiased;
+}
+h1,h2,h3,h4{font-family:'Space Grotesk','Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif; margin:0; line-height:1.15; letter-spacing:-.01em;}
+.mono{font-family:'IBM Plex Mono',Consolas,'Courier New',monospace;}
+a{color:var(--accent2);}
+p{max-width:64ch;}
+img{max-width:100%;}
+::selection{background:var(--accent); color:var(--accent-ink);}
+:focus-visible{outline:2px solid var(--accent2); outline-offset:3px;}
+
+/* ---------- layout shell ---------- */
+.shell{display:flex; min-height:100%;}
+.railwrap{
+  position:sticky; top:0; align-self:flex-start; height:100vh; height:100dvh;
+  width:250px; flex:none; border-right:1px solid var(--border); background:var(--panel);
+  padding-top:env(safe-area-inset-top,0px); display:flex; flex-direction:column;
+  overflow-y:auto;
+}
+.brand{padding:22px 20px 14px; border-bottom:1px solid var(--border);}
+.brand .mark{display:flex; align-items:center; gap:9px; font-family:'Space Grotesk','Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif; font-weight:700; font-size:16px;}
+.brand .dot{width:9px;height:9px;border-radius:50%;background:var(--accent); box-shadow:0 0 0 3px var(--border);box-shadow:0 0 0 3px color-mix(in srgb, var(--accent) 25%, transparent);}
+.brand small{display:block; color:var(--dim); font-size:12px; margin-top:6px;}
+nav.rail{padding:8px; flex:1;}
+.breaker{
+  display:flex; align-items:center; gap:10px; width:100%; text-align:left;
+  background:transparent; border:1px solid transparent; color:var(--text);
+  padding:9px 10px; border-radius:8px; cursor:pointer; font:inherit; font-size:13.5px;
+  margin-bottom:2px;
+}
+.breaker:hover{background:var(--panel2);}
+.breaker.active{background:var(--panel2); border-color:var(--border);}
+.breaker .num{
+  font-family:'IBM Plex Mono',Consolas,'Courier New',monospace; font-size:11px; color:var(--dim); width:20px; flex:none;
+}
+.breaker .sw{
+  width:26px; height:14px; border-radius:7px; border:1px solid var(--border); flex:none;
+  position:relative; background:var(--bg);
+}
+.breaker .sw::after{
+  content:""; position:absolute; top:1px; left:1px; width:10px; height:10px; border-radius:50%;
+  background:var(--dim); transition:transform .18s ease, background .18s ease;
+}
+.breaker.active .sw{border-color:var(--accent);}
+.breaker.active .sw::after{transform:translateX(12px); background:var(--accent);}
+.breaker .label{flex:1;}
+.railfoot{padding:14px 20px; border-top:1px solid var(--border); color:var(--dim); font-size:12px;}
+.theme-toggle{
+  margin:8px 12px 4px; display:flex; gap:6px; background:var(--bg); border:1px solid var(--border);
+  border-radius:8px; padding:3px;
+}
+.theme-toggle button{
+  flex:1; border:0; background:transparent; color:var(--dim); padding:6px 4px; border-radius:6px;
+  font:inherit; font-size:11.5px; cursor:pointer; font-family:'IBM Plex Mono',Consolas,'Courier New',monospace;
+}
+.theme-toggle button.on{background:var(--panel2); color:var(--text);}
+
+main{flex:1; min-width:0;}
+.section{padding:56px clamp(20px,4vw,64px); border-bottom:1px solid var(--border); scroll-margin-top:72px;}
+.section .kicker{font-family:'IBM Plex Mono',Consolas,'Courier New',monospace; font-size:12px; color:var(--accent2); letter-spacing:.02em;}
+.section h2{font-size:clamp(24px,3.4vw,34px); margin-top:8px; max-width:22ch;}
+.section .lede{color:var(--dim); margin-top:12px; max-width:68ch; font-size:15.5px;}
+.wrap{max-width:1100px;}
+
+/* mobile top rail */
+.toprail{display:none;}
+
+/* ---------- hero ---------- */
+.hero{
+  padding:64px clamp(20px,4vw,64px) 40px; position:relative; overflow:hidden;
+  border-bottom:1px solid var(--border);
+}
+.hero-grid{display:grid; grid-template-columns:1fr; gap:28px; max-width:760px;}
+.hero h1{font-size:clamp(32px,5vw,54px); max-width:14ch;}
+.hero .accent{color:var(--accent);}
+.hero p{color:var(--dim); font-size:16.5px; margin-top:18px;}
+.hero-actions{display:flex; gap:12px; margin-top:26px; flex-wrap:wrap;}
+.btn{
+  font-family:'IBM Plex Mono',Consolas,'Courier New',monospace; font-size:13px; padding:11px 18px; border-radius:8px; cursor:pointer;
+  border:1px solid var(--border); background:var(--panel2); color:var(--text); text-decoration:none; display:inline-flex; align-items:center; gap:8px;
+}
+.btn.primary{background:var(--accent); color:var(--accent-ink); border-color:var(--accent); font-weight:600;}
+.hero-stats{display:flex; gap:22px; margin-top:34px; flex-wrap:wrap;}
+.hero-stats div{border-left:2px solid var(--accent2); padding-left:10px;}
+.hero-stats b{display:block; font-family:'Space Grotesk','Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif; font-size:20px;}
+.hero-stats span{color:var(--dim); font-size:12.5px;}
+
+
+/* ---------- cards / grids ---------- */
+.grid{display:grid; gap:16px;}
+.grid.cols-2{grid-template-columns:repeat(2,minmax(0,1fr));}
+.grid.cols-3{grid-template-columns:repeat(3,minmax(0,1fr));}
+@media (max-width:1180px){ .grid.cols-3{grid-template-columns:repeat(2,minmax(0,1fr));} }
+.card{
+  background:var(--panel); border:1px solid var(--border); border-radius:12px; padding:20px;
+}
+.card h3{font-size:17px;}
+.card .sub{color:var(--dim); font-size:12.5px; margin-top:2px; font-family:'IBM Plex Mono',Consolas,'Courier New',monospace;}
+.card p{color:var(--dim); font-size:14px; margin-top:10px;}
+.tag{
+  display:inline-block; font-family:'IBM Plex Mono',Consolas,'Courier New',monospace; font-size:11px; padding:3px 8px;
+  border-radius:5px; background:var(--panel2); border:1px solid var(--border); color:var(--dim); margin-top:10px; margin-right:6px;
+}
+.tag.group{border-color:var(--accent2); color:var(--accent2);}
+
+/* ---------- upgraded module 01 (professions) ---------- */
+.prof-toolbar{
+  display:flex; justify-content:space-between; align-items:center; gap:14px;
+  flex-wrap:wrap; margin-top:22px; padding:14px 16px;
+  background:var(--panel); border:1px solid var(--border); border-radius:12px;
+}
+.prof-toolbar .chips{margin-top:0;}
+.sal-switch{
+  display:flex; align-items:center; gap:4px; background:var(--bg);
+  border:1px solid var(--border); border-radius:8px; padding:3px;
+}
+.sal-switch button{
+  border:0; background:transparent; color:var(--dim); padding:6px 10px;
+  border-radius:6px; font-family:'IBM Plex Mono',Consolas,'Courier New',monospace; font-size:11.5px; cursor:pointer;
+}
+.sal-switch button.on{background:var(--panel2); color:var(--accent); font-weight:600;}
+
+.prof-card{
+  display:flex; flex-direction:column; gap:10px; position:relative;
+  transition:border-color .18s ease, transform .18s ease;
+}
+.prof-card:hover{border-color:var(--accent2);border-color:color-mix(in srgb, var(--accent2) 55%, var(--border)); transform:translateY(-2px);}
+.prof-card.saved{border-color:var(--accent);}
+.prof-head{display:flex; justify-content:space-between; align-items:flex-start; gap:10px;}
+.prof-save{
+  flex:none; width:32px; height:32px; border-radius:8px; border:1px solid var(--border);
+  background:var(--panel2); color:var(--dim); cursor:pointer; font-size:15px;
+  display:flex; align-items:center; justify-content:center;
+}
+.prof-save:hover{color:var(--text);}
+.prof-save.on{border-color:var(--accent); color:var(--accent); background:var(--panel2);background:color-mix(in srgb, var(--accent) 12%, var(--panel));}
+
+.prof-tags{display:flex; flex-wrap:wrap; gap:6px;}
+.prof-tags .tag{margin:0;}
+
+.prof-meters{
+  display:grid; grid-template-columns:1fr 1fr; gap:10px;
+  background:var(--panel2); border:1px solid var(--border); border-radius:8px; padding:9px 11px;
+}
+.meter-lbl{
+  display:flex; justify-content:space-between; font-family:'IBM Plex Mono',Consolas,'Courier New',monospace;
+  font-size:10.5px; color:var(--dim); margin-bottom:5px;
+}
+.meter-bar{height:5px; border-radius:3px; background:var(--bg); overflow:hidden;}
+.meter-bar i{display:block; height:100%; border-radius:3px; background:var(--accent2);}
+.meter-bar.warn i{background:var(--accent);}
+
+.prof-card .salary{
+  margin-top:auto; padding-top:12px; border-top:1px dashed var(--border);
+  font-family:'IBM Plex Mono',Consolas,'Courier New',monospace; font-size:12.5px; display:flex; justify-content:space-between; align-items:baseline;
+}
+.prof-card .salary b{font-size:16px; color:var(--accent2);}
+.prof-more{
+  width:100%; margin-top:4px; padding:9px 12px; border-radius:8px;
+  border:1px solid var(--border); background:var(--panel2); color:var(--text);
+  font-family:'IBM Plex Mono',Consolas,'Courier New',monospace; font-size:12px; cursor:pointer; text-align:center;
+}
+.prof-more:hover{border-color:var(--accent2); color:var(--accent2);}
+
+/* modal window for profession details */
+.prof-modal-backdrop{
+  position:fixed; top:0; right:0; bottom:0; left:0; z-index:100; background:rgba(10,14,20,.72);
+  display:none; align-items:center; justify-content:center; padding:16px;
+}
+.prof-modal-backdrop.open{display:flex;}
+.prof-modal{
+  background:var(--panel); border:1px solid var(--border); border-radius:16px;
+  max-width:680px; width:100%; max-height:88vh; overflow-y:auto; padding:24px;
+  box-shadow:var(--shadow);
+}
+.pm-top{display:flex; justify-content:space-between; align-items:flex-start; gap:12px; border-bottom:1px solid var(--border); padding-bottom:16px;}
+.pm-close{
+  border:1px solid var(--border); background:var(--panel2); color:var(--dim);
+  width:34px; height:34px; border-radius:8px; font-size:18px; cursor:pointer; flex:none;
+}
+.pm-close:hover{color:var(--text);}
+.pm-sal-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-top:16px;}
+.pm-sal-box{background:var(--panel2); border:1px solid var(--border); border-radius:9px; padding:10px 12px;}
+.pm-sal-box span{display:block; font-family:'IBM Plex Mono',Consolas,'Courier New',monospace; font-size:11px; color:var(--dim);}
+.pm-sal-box b{display:block; font-family:'Space Grotesk','Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif; font-size:16px; color:var(--accent2); margin-top:3px;}
+.pm-sec{margin-top:18px;}
+.pm-sec h4{font-family:'IBM Plex Mono',Consolas,'Courier New',monospace; font-size:12px; color:var(--accent); margin-bottom:8px;}
+.pm-sec ul{margin:0; padding-left:18px; color:var(--dim); font-size:14px;}
+.pm-sec li{margin-bottom:5px;}
+.pm-career{
+  background:var(--panel2); border-left:3px solid var(--accent2);
+  padding:10px 14px; border-radius:0 8px 8px 0; font-size:13.5px; color:var(--text);
+}
+.pm-pros-cons{display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:18px;}
+.pm-pc{background:var(--panel2); border:1px solid var(--border); border-radius:10px; padding:12px;}
+.pm-pc b{display:block; font-family:'IBM Plex Mono',Consolas,'Courier New',monospace; font-size:11.5px; margin-bottom:6px;}
+.pm-pc.plus b{color:var(--accent2);}
+.pm-pc.minus b{color:var(--danger);}
+.pm-pc p{margin:0; font-size:13.5px; color:var(--dim);}
+
+/* ---------- planner ---------- */
+.planner-top{display:flex; gap:14px; flex-wrap:wrap; margin-top:22px;}
+.plan-card{flex:1 1 260px; background:var(--panel); border:1px solid var(--border); border-radius:12px; padding:14px 16px;}
+.plan-lbl{display:block; font-family:'IBM Plex Mono',Consolas,'Courier New',monospace; font-size:11.5px; color:var(--dim); margin-bottom:8px;}
+.plan-date-row{display:flex; gap:8px; align-items:center; flex-wrap:wrap;}
+.plan-date-row input[type=date], .add-row input[type=text], .g-search{
+  background:var(--panel2); color:var(--text); border:1px solid var(--border); border-radius:8px;
+  padding:9px 11px; font:inherit; font-size:14px;
+}
+.plan-count{margin-top:12px; font-family:'Space Grotesk','Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif; font-size:17px; color:var(--accent); line-height:1.3;}
+.plan-sub{display:block; margin-top:4px; color:var(--dim); font-size:12.5px;}
+.plan-pct{font-family:'Space Grotesk','Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif; font-size:34px; font-weight:700; line-height:1; color:var(--accent2);}
+.planner-progress{
+  height:8px; border-radius:5px; background:var(--panel2); overflow:hidden; border:1px solid var(--border); margin:12px 0 6px;
+}
+.planner-progress i{display:block; height:100%; background:var(--accent2); width:0%; transition:width .3s ease;}
+.progress-label{font-family:'IBM Plex Mono',Consolas,'Courier New',monospace; font-size:12px; color:var(--dim);}
+
+.chips{display:flex; gap:8px; flex-wrap:wrap; margin-top:18px;}
+.chip{
+  font-family:'IBM Plex Mono',Consolas,'Courier New',monospace; font-size:12px; padding:7px 12px; border-radius:999px; cursor:pointer;
+  border:1px solid var(--border); background:var(--panel); color:var(--dim);
+}
+.chip:hover{color:var(--text);}
+.chip.on{border-color:var(--accent); color:var(--accent); background:var(--panel2);background:color-mix(in srgb, var(--accent) 12%, var(--panel));}
+
+.pl-phase{margin-top:14px; border:1px solid var(--border); border-radius:12px; background:var(--panel); overflow:hidden;}
+.pl-phase.now{border-color:var(--accent2);}
+.phase-head{display:flex; align-items:center; gap:10px; padding:4px 10px 4px 4px;}
+.phase-toggle{
+  flex:1; display:flex; align-items:center; gap:10px; padding:11px 10px; background:transparent; border:0;
+  color:var(--text); cursor:pointer; font:inherit; text-align:left; min-width:0;
+}
+.phase-toggle .chev{font-family:'IBM Plex Mono',Consolas,'Courier New',monospace; color:var(--accent); transition:transform .15s; flex:none;}
+.phase-toggle[aria-expanded="true"] .chev{transform:rotate(90deg);}
+.phase-title{font-family:'IBM Plex Mono',Consolas,'Courier New',monospace; font-size:12.5px; color:var(--accent);}
+.now-badge{
+  font-family:'IBM Plex Mono',Consolas,'Courier New',monospace; font-size:10.5px; padding:2px 8px; border-radius:999px; flex:none;
+  border:1px solid var(--accent2); color:var(--accent2);
+}
+.phase-count{font-family:'IBM Plex Mono',Consolas,'Courier New',monospace; font-size:12px; color:var(--dim); flex:none;}
+.mini{
+  font-family:'IBM Plex Mono',Consolas,'Courier New',monospace; font-size:11px; padding:5px 9px; border-radius:7px; cursor:pointer; flex:none;
+  border:1px solid var(--border); background:var(--panel2); color:var(--dim);
+}
+.mini:hover{color:var(--text);}
+.phase-body{padding:2px 12px 12px;}
+.pl-phase.collapsed .phase-body{display:none;}
+/* блоки с заголовком в других модулях (например, безопасность) */
+.phase{margin-top:26px;}
+.phase h4{font-family:'IBM Plex Mono',Consolas,'Courier New',monospace; font-size:12.5px; color:var(--accent); text-transform:none; margin-bottom:10px;}
+
+.check-item{
+  display:flex; gap:8px; align-items:center; padding:2px 6px 2px 0; border:1px solid var(--border);
+  border-radius:9px; background:var(--panel2); margin-top:8px;
+}
+.check-item .ci-main{flex:1; display:flex; gap:12px; align-items:flex-start; padding:10px 6px 10px 12px; cursor:pointer; min-width:0;}
+.check-item input{margin-top:3px; width:16px; height:16px; accent-color:var(--accent2); flex:none;}
+.check-item span{font-size:14.5px;}
+.check-item.done span{color:var(--dim); text-decoration:line-through;}
+.check-item .del{
+  flex:none; width:30px; height:30px; border-radius:7px; border:0; background:transparent; color:var(--dim);
+  font-size:18px; cursor:pointer; line-height:1;
+}
+.check-item .del:hover{color:var(--danger);}
+.add-row{display:flex; gap:8px; margin-top:18px; flex-wrap:wrap;}
+.add-row input[type=text]{flex:1 1 240px; min-width:0;}
+.plan-done{
+  display:none; margin-top:16px; padding:12px 14px; border-radius:10px; font-size:14px;
+  border:1px solid var(--accent2); color:var(--text); background:var(--panel2);background:color-mix(in srgb, var(--accent2) 10%, var(--panel));
+}
+.planner-reset{margin-top:16px;}
+
+/* ---------- accordion (справочники/безопасность/словарь) ---------- */
+.acc-item{border:1px solid var(--border); border-radius:10px; margin-bottom:10px; background:var(--panel); overflow:hidden;}
+.acc-item summary{
+  padding:14px 16px; cursor:pointer; font-family:'Space Grotesk','Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif; font-weight:600; font-size:15px;
+  list-style:none; display:flex; justify-content:space-between; gap:10px; align-items:center;
+}
+.acc-item summary::-webkit-details-marker{display:none;}
+.acc-item summary::after{content:"+"; color:var(--accent); font-family:'IBM Plex Mono',Consolas,'Courier New',monospace; font-size:18px;}
+.acc-item[open] summary::after{content:"–";}
+.acc-body{padding:0 16px 16px; color:var(--dim); font-size:14.5px;}
+.acc-body ul{padding-left:18px; margin:8px 0;}
+.acc-body li{margin-bottom:6px;}
+
+/* ---------- glossary (upgraded module 05) ---------- */
+.g-tools{display:flex; flex-direction:column; gap:14px; margin-top:22px; background:var(--panel); border:1px solid var(--border); border-radius:12px; padding:16px;}
+.g-search-row{display:flex; gap:10px; flex-wrap:wrap; align-items:center; justify-content:space-between;}
+.g-search{flex:1 1 280px; max-width:520px;}
+.g-status-switch{display:flex; gap:4px; background:var(--bg); border:1px solid var(--border); border-radius:8px; padding:3px;}
+.g-status-switch button{
+  border:0; background:transparent; color:var(--dim); padding:6px 10px; border-radius:6px;
+  font-family:'IBM Plex Mono',Consolas,'Courier New',monospace; font-size:11.5px; cursor:pointer;
+}
+.g-status-switch button.on{background:var(--panel2); color:var(--accent); font-weight:600;}
+.g-top{display:flex; gap:12px; flex-wrap:wrap; align-items:center; justify-content:space-between; padding-top:8px; border-top:1px solid var(--border);}
+.g-prog-wrap{display:flex; align-items:center; gap:12px; flex:1 1 240px;}
+.g-prog-bar{width:140px; height:7px; border-radius:4px; background:var(--bg); border:1px solid var(--border); overflow:hidden; flex:none;}
+.g-prog-bar i{display:block; height:100%; width:0%; background:var(--accent2); transition:width .25s ease;}
+.g-stat{font-family:'IBM Plex Mono',Consolas,'Courier New',monospace; font-size:12px; color:var(--dim);}
+.g-mode-btns{display:flex; gap:8px; flex-wrap:wrap;}
+.g-mode-btns .btn.active-mode{border-color:var(--accent); color:var(--accent); background:var(--panel2);background:color-mix(in srgb, var(--accent) 12%, var(--panel));}
+
+.g-grid{display:grid; grid-template-columns:repeat(2,1fr); gap:12px; margin-top:16px;}
+.term{
+  background:var(--panel); border:1px solid var(--border); border-radius:12px; padding:15px 16px;
+  display:flex; flex-direction:column; gap:7px; transition:border-color .15s ease;
+}
+.term.known{border-color:var(--accent2);}
+.term-head{display:flex; align-items:flex-start; justify-content:space-between; gap:10px;}
+.term .t{font-family:'IBM Plex Mono',Consolas,'Courier New',monospace; font-size:16px; font-weight:600; color:var(--accent2);}
+.term .full{font-family:'IBM Plex Mono',Consolas,'Courier New',monospace; font-size:11.5px; color:var(--accent); margin-top:-2px;}
+.term .cat{font-family:'IBM Plex Mono',Consolas,'Courier New',monospace; font-size:10.5px; color:var(--dim); text-align:right; background:var(--panel2); padding:2px 7px; border-radius:5px; border:1px solid var(--border); flex:none;}
+.term p{margin:0; color:var(--text); font-size:13.8px; max-width:none;}
+.term .ex{
+  margin-top:2px; padding:7px 10px; border-radius:7px; background:var(--panel2);
+  border-left:2px solid var(--accent); font-size:12.5px; color:var(--dim); font-style:italic;
+}
+.term-foot{display:flex; justify-content:space-between; align-items:center; gap:8px; margin-top:auto; padding-top:6px;}
+.term .know{
+  font-family:'IBM Plex Mono',Consolas,'Courier New',monospace; font-size:11.5px; padding:6px 10px; border-radius:7px; cursor:pointer;
+  border:1px solid var(--border); background:var(--panel2); color:var(--dim);
+}
+.term .know:hover{color:var(--text);}
+.term .know[aria-pressed="true"]{border-color:var(--accent2); color:var(--accent2); background:var(--panel2);background:color-mix(in srgb, var(--accent2) 10%, var(--panel));}
+.term .del-term{
+  border:0; background:transparent; color:var(--dim); font-family:'IBM Plex Mono',Consolas,'Courier New',monospace; font-size:11px; cursor:pointer;
+}
+.term .del-term:hover{color:var(--danger);}
+
+.g-add-box{
+  margin-top:16px; background:var(--panel); border:1px solid var(--border); border-radius:12px; padding:14px 16px;
+}
+.g-add-box summary{cursor:pointer; font-family:'IBM Plex Mono',Consolas,'Courier New',monospace; font-size:12.5px; color:var(--accent2); list-style:none;}
+.g-add-box summary::-webkit-details-marker{display:none;}
+.g-add-form{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:12px;}
+.g-add-form input, .g-add-form select{
+  background:var(--panel2); color:var(--text); border:1px solid var(--border); border-radius:8px;
+  padding:8px 10px; font:inherit; font-size:13.5px; width:100%;
+}
+.g-add-form .full-row{grid-column:1 / -1;}
+
+.g-empty{display:none; margin-top:16px; color:var(--dim); font-size:14px;}
+.trainer{display:none; margin-top:16px; background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:22px; max-width:620px;}
+.trainer.on{display:block;}
+.tr-term{font-family:'IBM Plex Mono',Consolas,'Courier New',monospace; font-size:28px; font-weight:600; color:var(--accent2); margin:10px 0 6px; overflow-wrap:anywhere;}
+.tr-full{font-family:'IBM Plex Mono',Consolas,'Courier New',monospace; font-size:13px; color:var(--accent); margin-bottom:10px; min-height:18px;}
+.tr-def{min-height:66px; font-size:15px; color:var(--text);}
+.tr-ex{margin-top:10px; padding:8px 12px; border-radius:8px; background:var(--panel2); border-left:2px solid var(--accent); font-size:13px; color:var(--dim); display:none;}
+.tr-btns{display:flex; gap:8px; flex-wrap:wrap; margin-top:16px;}
+.tr-btns .btn[hidden]{display:none;}
+
+.g-quiz{display:none; margin-top:16px; background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:22px; max-width:640px;}
+.g-quiz.on{display:block;}
+.gq-q{font-size:15.5px; color:var(--text); margin:12px 0 16px; line-height:1.5;}
+.gq-opts{display:grid; grid-template-columns:1fr 1fr; gap:8px;}
+.gq-opt{
+  padding:11px 12px; border-radius:9px; border:1px solid var(--border); background:var(--panel2);
+  color:var(--text); font-family:'IBM Plex Mono',Consolas,'Courier New',monospace; font-size:13px; text-align:left; cursor:pointer;
+}
+.gq-opt:hover:not(:disabled){border-color:var(--accent2);}
+.gq-opt.correct{border-color:var(--accent2); background:var(--panel2);background:color-mix(in srgb, var(--accent2) 16%, var(--panel)); color:var(--accent2); font-weight:600;}
+.gq-opt.wrong{border-color:var(--danger); background:var(--panel2);background:color-mix(in srgb, var(--danger) 14%, var(--panel)); color:var(--danger);}
+.gq-feedback{margin-top:12px; font-size:13.5px; min-height:22px; color:var(--dim);}
+@media (max-width:640px){
+  .g-add-form, .gq-opts{grid-template-columns:1fr;}
+}
+
+/* ---------- equipment table ---------- */
+.tbl-wrap{overflow-x:auto; -webkit-overflow-scrolling:touch; margin-top:6px;}
+.eq-table{width:100%; min-width:520px; border-collapse:collapse; font-size:14px;}
+.eq-table th{text-align:left; font-family:'IBM Plex Mono',Consolas,'Courier New',monospace; font-size:11.5px; color:var(--dim); padding:8px 10px; border-bottom:1px solid var(--border); font-weight:500;}
+.eq-table td{padding:10px; border-bottom:1px solid var(--border); vertical-align:top; color:var(--dim);}
+.eq-table td:first-child{color:var(--text); font-weight:600;}
+.eq-table tr:last-child td{border-bottom:none;}
+
+/* ---------- law callouts ---------- */
+.law-card{background:var(--panel); border:1px solid var(--border); border-left:3px solid var(--danger); border-radius:0 10px 10px 0; padding:16px 18px; margin-bottom:12px;}
+.law-card .art{font-family:'IBM Plex Mono',Consolas,'Courier New',monospace; font-size:12px; color:var(--danger);}
+.law-card p{color:var(--dim); font-size:14px; margin-top:6px;}
+.notice{
+  background:var(--panel2); border:1px solid var(--border); border-radius:10px; padding:14px 16px; font-size:13.5px; color:var(--dim); margin-top:18px;
+}
+
+/* ---------- disclaimer banner ---------- */
+.disclaimer{
+  margin:28px clamp(20px,4vw,64px) 0; padding:16px 20px; border:1px solid var(--danger);
+  border-radius:10px; background:var(--panel2);background:color-mix(in srgb, var(--danger) 8%, var(--panel)); display:flex; gap:12px; align-items:flex-start;
+}
+.disclaimer .ico{
+  flex:none; width:26px; height:26px; border-radius:50%; border:1.5px solid var(--danger); color:var(--danger);
+  display:flex; align-items:center; justify-content:center; font-family:'IBM Plex Mono',Consolas,'Courier New',monospace; font-weight:600; font-size:14px;
+}
+.disclaimer p{margin:0; font-size:13.5px; color:var(--text); max-width:none;}
+.disclaimer b{color:var(--danger);}
+
+/* ---------- source / citation blocks ---------- */
+.src-block{margin-top:28px; border-top:1px dashed var(--border); padding-top:16px;}
+.src-title{font-family:'IBM Plex Mono',Consolas,'Courier New',monospace; font-size:11.5px; color:var(--dim); margin-bottom:10px; text-transform:none;}
+.src-row{display:flex; gap:8px; align-items:baseline; font-size:12.5px; color:var(--dim); margin-bottom:7px; flex-wrap:wrap; max-width:78ch;}
+.src-t{flex:1; min-width:0;}
+.src-row b{color:var(--text); font-weight:600;}
+.status{
+  font-family:'IBM Plex Mono',Consolas,'Courier New',monospace; font-size:10.5px; border-radius:5px; padding:1px 7px; flex:none; white-space:nowrap; border:1px solid;
+}
+.status.ok{color:var(--accent2); border-color:var(--accent2);}
+.status.check{color:var(--danger); border-color:var(--danger);}
+.status.emp{color:var(--dim); border-color:var(--border);}
+.tag.emp{border-color:var(--danger); color:var(--danger);}
+
+/* ---------- software ---------- */
+.soft-card{display:flex; gap:14px; align-items:flex-start;}
+.soft-icon{
+  width:40px; height:40px; border-radius:9px; background:var(--panel2); border:1px solid var(--border);
+  display:flex; align-items:center; justify-content:center; font-family:'Space Grotesk','Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif; font-weight:700; color:var(--accent); flex:none;
+}
+
+/* ---------- quiz ---------- */
+.quiz-box{background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:24px; max-width:640px;}
+.q-step{display:none;}
+.q-step.active{display:block;}
+.q-step h4{font-size:17px; margin-bottom:14px;}
+.q-opt{
+  display:block; width:100%; text-align:left; padding:12px 14px; margin-bottom:8px; border-radius:9px;
+  border:1px solid var(--border); background:var(--panel2); color:var(--text); font:inherit; font-size:14px; cursor:pointer;
+}
+.q-opt:hover{border-color:var(--accent2);}
+.q-meta{display:flex; justify-content:space-between; margin-bottom:16px; font-family:'IBM Plex Mono',Consolas,'Courier New',monospace; font-size:11.5px; color:var(--dim);}
+.q-result{display:none;}
+.q-result.active{display:block;}
+.q-result .prof-name{font-size:22px; color:var(--accent); margin-top:6px;}
+.q-restart{margin-top:16px;}
+
+/* ---------- companies ---------- */
+.co-card{display:flex; justify-content:space-between; gap:14px; align-items:flex-start;}
+.co-scale{font-family:'IBM Plex Mono',Consolas,'Courier New',monospace; font-size:11px; color:var(--dim); white-space:nowrap;}
+
+footer{padding:40px clamp(20px,4vw,64px) calc(40px + env(safe-area-inset-bottom,0px)); color:var(--dim); font-size:13px;}
+
+@media (max-width: 900px){
+  .railwrap{display:none;}
+  .toprail{
+    display:flex; gap:6px; overflow-x:auto; position:sticky; top:0; z-index:20; background:var(--panel);
+    border-bottom:1px solid var(--border); padding:10px 12px; padding-top:calc(10px + env(safe-area-inset-top,0px));
+  }
+  .toprail button{
+    flex:none; font-family:'IBM Plex Mono',Consolas,'Courier New',monospace; font-size:12px; padding:7px 11px; border-radius:7px;
+    border:1px solid var(--border); background:var(--panel2); color:var(--dim);
+  }
+  .toprail button.active{color:var(--accent); border-color:var(--accent);}
+  .hero-grid{grid-template-columns:1fr; gap:28px;}
+  .grid.cols-2, .grid.cols-3{grid-template-columns:1fr;}
+  .g-grid{grid-template-columns:1fr;}
+  html{scroll-padding-top:calc(52px + env(safe-area-inset-top,0px));}
+}
+@media (max-width: 640px){
+  .pm-sal-grid, .pm-pros-cons{grid-template-columns:1fr;}
+}
+/* ---------- v3: tabs, safety, diagnostics, links ---------- */
+.tabs{display:flex; flex-wrap:wrap; gap:8px; margin-top:22px;}
+.tab{
+  font:inherit; font-family:'IBM Plex Mono',Consolas,'Courier New',monospace; font-size:12.5px; padding:8px 14px; border-radius:999px;
+  border:1px solid var(--border); background:var(--panel2); color:var(--dim); cursor:pointer;
+}
+.tab:hover{border-color:var(--accent2);}
+.tab.on{border-color:var(--accent); color:var(--accent); background:var(--panel);}
+.tabpane{display:none; margin-top:18px;}
+.tabpane.on{display:block;}
+.steps-ol{margin:0; padding-left:20px; color:var(--dim); font-size:14px;}
+.steps-ol li{margin-bottom:6px;}
+.small-note{font-size:12.5px; color:var(--dim); margin:10px 0 0; max-width:none;}
+.order-game{background:var(--panel); border:1px solid var(--border); border-radius:12px; padding:16px;}
+.og-pool{display:flex; flex-direction:column; gap:8px;}
+.og-btn{
+  text-align:left; font:inherit; font-size:14px; padding:10px 12px; border-radius:9px; border:1px solid var(--border);
+  background:var(--panel2); color:var(--text); cursor:pointer;
+}
+.og-btn:hover{border-color:var(--accent2);}
+.og-btn.bad{border-color:var(--danger); color:var(--danger);}
+.og-btn[disabled]{opacity:.35; cursor:default;}
+.og-picked{margin:14px 0 0; padding-left:22px; font-size:14px; color:var(--accent2);}
+.og-picked li{margin-bottom:5px;}
+.og-msg{margin:10px 0; font-size:14px; min-height:20px; color:var(--dim);}
+.og-msg.ok{color:var(--accent2);}
+.og-msg.err{color:var(--danger);}
+.checklist{display:flex; flex-direction:column; gap:8px;}
+.cl-item{display:flex; gap:10px; align-items:flex-start; font-size:14px; color:var(--text); cursor:pointer; padding:8px 10px; border:1px solid var(--border); border-radius:9px; background:var(--panel2);}
+.cl-item input{margin-top:3px; width:17px; height:17px; accent-color:var(--accent2); flex:none;}
+.cl-item.on{border-color:var(--accent2);}
+.cl-bar{height:8px; border-radius:5px; background:var(--panel2); border:1px solid var(--border); margin-top:14px; overflow:hidden;}
+.cl-bar i{display:block; height:100%; width:0; background:var(--accent2);}
+.cl-txt{margin-top:8px; font-size:13.5px; color:var(--dim);}
+.signs{display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:12px;}
+.sign-btn{
+  font:inherit; padding:8px; border:2px solid var(--border); border-radius:10px; background:var(--panel); cursor:pointer; color:var(--text);
+}
+.sign-btn.on, .sign-btn:hover{border-color:var(--accent);}
+.sign-btn svg{width:100%; height:auto; display:block;}
+.sign-btn span{display:block; font-size:12px; color:var(--dim); margin-top:6px;}
+.sign-info{margin-top:12px; padding:12px 14px; border:1px dashed var(--border); border-radius:9px; background:var(--panel2); font-size:14px; color:var(--dim);}
+.aid-list{margin:0; padding:0; list-style:none; counter-reset:aid; display:flex; flex-direction:column; gap:10px;}
+.aid-list li{counter-increment:aid; background:var(--panel); border:1px solid var(--border); border-radius:10px; padding:12px 14px 12px 50px; position:relative; font-size:14px; color:var(--dim);}
+.aid-list li::before{content:counter(aid); position:absolute; left:12px; top:10px; width:28px; height:28px; border-radius:50%; background:var(--accent); color:var(--accent-ink); font-weight:700; display:flex; align-items:center; justify-content:center;}
+.aid-list li b{color:var(--text);}
+.sim{background:var(--panel); border:1px solid var(--border); border-radius:12px; padding:18px; max-width:720px;}
+.sim-meta{display:flex; justify-content:space-between; font-family:'IBM Plex Mono',Consolas,'Courier New',monospace; font-size:12px; color:var(--dim); margin-bottom:10px;}
+.sim h4{font-size:16px; margin-bottom:12px;}
+.sim-opts{display:flex; flex-direction:column; gap:8px;}
+.sim-opt{text-align:left; font:inherit; font-size:14px; padding:10px 12px; border-radius:9px; border:1px solid var(--border); background:var(--panel2); color:var(--text); cursor:pointer;}
+.sim-opt:hover{border-color:var(--accent2);}
+.sim-opt.right{border-color:var(--accent2); color:var(--accent2); font-weight:600;}
+.sim-opt.wrong{border-color:var(--danger); color:var(--danger);}
+.sim-exp{margin:12px 0; font-size:14px; color:var(--dim);}
+.q-link{cursor:pointer; text-decoration:underline;}
+.q-prog{height:6px; border-radius:4px; background:var(--panel2); margin-bottom:16px; overflow:hidden;}
+.q-prog i{display:block; height:100%; width:0; background:var(--accent);}
+.ax-bars{margin-top:16px; display:flex; flex-direction:column; gap:8px;}
+.ax-row{display:grid; grid-template-columns:140px 1fr 40px; gap:10px; align-items:center; font-size:13px; color:var(--dim);}
+.ax-track{height:10px; border-radius:5px; background:var(--panel2); border:1px solid var(--border); overflow:hidden;}
+.ax-track i{display:block; height:100%; background:var(--accent2);}
+.top3{display:flex; flex-direction:column; gap:8px; margin-top:10px;}
+.top3-row{display:flex; justify-content:space-between; align-items:center; gap:10px; padding:10px 12px; border:1px solid var(--border); border-radius:9px; background:var(--panel2);}
+.top3-row b{font-size:14px; color:var(--text);}
+.top3-row span{font-size:12px; color:var(--dim); display:block;}
+.sub-h{font-size:18px; margin-top:32px;}
+.links-grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(250px,1fr)); gap:12px; margin-top:12px;}
+.lk{display:block; text-decoration:none; color:var(--text); background:var(--panel); border:1px solid var(--border); border-radius:10px; padding:12px 14px;}
+.lk:hover{border-color:var(--accent2);}
+.lk b{display:block; font-size:14px;}
+.lk span{display:block; font-size:12.5px; color:var(--dim); margin-top:3px;}
+.lk em{display:inline-block; font-style:normal; font-family:'IBM Plex Mono',Consolas,'Courier New',monospace; font-size:10.5px; margin-top:6px; padding:1px 7px; border-radius:5px; border:1px solid var(--border); color:var(--dim);}
+.lk em.ok{border-color:var(--accent2); color:var(--accent2);}
+.chips-links{display:flex; flex-wrap:wrap; gap:8px; margin-top:12px;}
+.chips-links a{font-size:13px; text-decoration:none; color:var(--text); padding:7px 12px; border:1px solid var(--border); border-radius:999px; background:var(--panel2);}
+.chips-links a:hover{border-color:var(--accent2);}
+.figure{margin-top:12px; background:var(--panel); border:1px solid var(--border); border-radius:12px; padding:14px; color:var(--accent2);}
+.fig-svg{width:100%; height:auto; display:block; color:var(--accent2);}
+.fig-svg text{fill:var(--text);}
+@media (max-width:640px){ .ax-row{grid-template-columns:96px 1fr 36px;} }
+@supports not (width:clamp(1px,2px,3px)){
+  .section{padding-left:24px; padding-right:24px;}
+  .hero{padding-left:24px; padding-right:24px;}
+  .disclaimer{margin:28px 24px 0;}
+  footer{padding-left:24px; padding-right:24px;}
+  .section h2{font-size:28px;}
+  .hero h1{font-size:40px;}
+}
+</style>
+</head>
+<body>
+
+<noscript><p style="padding:16px;margin:0;background:#E1523D;color:#fff">Для работы путеводителя включите JavaScript в браузере.</p></noscript>
+<div class="toprail" id="toprail"></div>
+
+<div class="shell">
+  <aside class="railwrap">
+    <div class="brand">
+      <div class="mark"><span class="dot"></span> Под напряжением</div>
+      <small>Путеводитель для начинающего электроэнергетика</small>
+    </div>
+    <div class="theme-toggle">
+      <button data-theme-btn="dark" class="on">тёмная</button>
+      <button data-theme-btn="light">светлая</button>
+      <button data-theme-btn="system">авто</button>
+    </div>
+    <nav class="rail" id="rail"></nav>
+    <div class="railfoot">11 модулей · сохраняется в этом браузере</div>
+  </aside>
+
+  <main>
+    <section class="hero">
+      <div class="hero-grid">
+        <div>
+          <p class="kicker mono">// путеводитель · 11 модулей</p>
+          <h1>Прежде чем встать под <span class="accent">напряжение</span></h1>
+          <p>Всё, с чем сталкивается студент и молодой специалист в электроэнергетике: кем работать, к чему готовиться перед практикой, что читать, чего бояться и на чём не экономить в СИЗ.</p>
+          <div class="hero-actions">
+            <a href="#diagnosis" class="btn primary">Пройти профдиагностику →</a>
+            <a href="#planner" class="btn">Открыть рабочий планер</a>
+          </div>
+          <div class="hero-stats">
+            <div><b>11</b><span>тематических модулей</span></div>
+            <div><b>I–V</b><span>групп электробезопасности</span></div>
+            <div><b>903н</b><span>ключевой приказ по охране труда</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="disclaimer">
+      <span class="ico mono">!</span>
+      <p><b>Дисклеймер.</b> Путеводитель — справочный материал и не заменяет обучение, вводный и первичный инструктаж, локальные инструкции предприятия, наряд-допуск и распоряжения ответственных лиц. В реальной работе всегда действуют требования вашего работодателя и актуальная редакция нормативных документов.</p>
+    </div>
+
+    <!-- 01 PROFESSIONS -->
+    <section class="section" id="s1">
+      <div class="wrap">
+        <p class="kicker">Модуль 01</p>
+        <h2>Карточки профессий</h2>
+        <p class="lede">Отрасль держится не на одной специальности «электрик» — здесь собраны 9 ключевых ролей в электроэнергетике. Фильтруй по формату работы, переключай уровень зарплат (старт / опыт / вахта), сохраняй интересные направления в закладки и открывай подробный разбор каждой профессии.</p>
+
+        <div class="prof-toolbar">
+          <div class="chips" id="profFilters" role="group" aria-label="Фильтр профессий">
+            <button class="chip on" data-pf="all" type="button">Все (9)</button>
+            <button class="chip" data-pf="field" type="button">Объект и поле</button>
+            <button class="chip" data-pf="eng" type="button">Схемы и наладка</button>
+            <button class="chip" data-pf="ops" type="button">Управление и ОТ</button>
+            <button class="chip" data-pf="saved" type="button" id="profSavedChip">★ В закладках (0)</button>
+          </div>
+
+          <div class="sal-switch" role="group" aria-label="Режим зарплат">
+            <button type="button" class="on" data-sal="start">Старт</button>
+            <button type="button" data-sal="exp">Опыт 3+ года</button>
+            <button type="button" data-sal="north">Вахта / Север</button>
+          </div>
+        </div>
+
+        <div class="grid cols-3" id="profGrid" style="margin-top:18px"></div>
+        <div class="g-empty" id="profEmpty">В закладках пока нет профессий. Нажми на ☆ в углу любой карточки, чтобы сохранить её.</div>
+
+        <!-- Модальное окно детального разбора -->
+        <div class="prof-modal-backdrop" id="profModalBackdrop" role="dialog" aria-modal="true" aria-labelledby="pmTitle">
+          <div class="prof-modal">
+            <div class="pm-top">
+              <div>
+                <div class="sub mono" id="pmSub" style="color:var(--accent2); font-size:12px;"></div>
+                <h3 id="pmTitle" style="font-size:22px; margin-top:4px;"></h3>
+                <div class="prof-tags" id="pmTags" style="margin-top:10px;"></div>
+              </div>
+              <button class="pm-close" id="pmClose" type="button" aria-label="Закрыть">×</button>
+            </div>
+
+            <div class="pm-sal-grid">
+              <div class="pm-sal-box"><span>На старте</span><b id="pmSalStart"></b></div>
+              <div class="pm-sal-box"><span>С опытом (3+ года)</span><b id="pmSalExp"></b></div>
+              <div class="pm-sal-box"><span>Вахта / Север</span><b id="pmSalNorth"></b></div>
+            </div>
+
+            <div class="pm-sec">
+              <h4>Чем предстоит заниматься на практике</h4>
+              <ul id="pmDuties"></ul>
+            </div>
+
+            <div class="pm-sec">
+              <h4>Карьерный трек (куда расти)</h4>
+              <div class="pm-career" id="pmCareer"></div>
+            </div>
+
+            <div class="pm-sec">
+              <h4>С чем работают (приборы, ПО, документы)</h4>
+              <div class="prof-tags" id="pmTools"></div>
+            </div>
+
+            <div class="pm-pros-cons">
+              <div class="pm-pc plus">
+                <b>+ Главный плюс</b>
+                <p id="pmPros"></p>
+              </div>
+              <div class="pm-pc minus">
+                <b>! Подводный камень</b>
+                <p id="pmCons"></p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="src-block">
+          <p class="src-title">Источники и статус проверки этого раздела</p>
+          <div class="src-row"><span class="status emp">эмпирика</span> <b>Зарплатные вилки</b> — оценка по открытым вакансиям hh.ru (электромонтёр РЗА, инженер РЗА, инженер по наладке и др.), выборка лето 2026 · проверено 09.2026. Не норматив, сильно зависит от региона и вахты.</div>
+          <div class="src-row"><span class="status emp">эмпирика</span> <b>Обязанности и карьерные треки</b> — обобщение формулировок из текстов вакансий и должностных инструкций, не дословная норма.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 02 PLANNER -->
+    <section class="section" id="s2" data-anchor="planner">
+      <div class="wrap" id="planner">
+        <p class="kicker">Модуль 02</p>
+        <h2>Рабочий планер</h2>
+        <p class="lede">Чтобы практика не превратилась в стресс — чек-лист по фазам подготовки. Укажи дату начала практики, и планер подскажет актуальную фазу. Отмечай пункты, добавляй свои, всё сохраняется прямо в этом браузере.</p>
+        <div class="planner-top">
+          <div class="plan-card">
+            <label class="plan-lbl" for="planDate">Дата начала практики</label>
+            <div class="plan-date-row">
+              <input type="date" id="planDate">
+              <button class="mini" id="planDateClear" type="button">очистить</button>
+            </div>
+            <div class="plan-count" id="planCount">Укажи дату — покажу, сколько осталось и какая фаза сейчас актуальна</div>
+            <small class="plan-sub" id="planCountSub"></small>
+          </div>
+          <div class="plan-card">
+            <div class="plan-lbl">Общий прогресс</div>
+            <div class="plan-pct" id="planPct">0%</div>
+            <div class="planner-progress"><i id="planBar"></i></div>
+            <div class="progress-label" id="planLabel">0 из 0 выполнено</div>
+          </div>
+        </div>
+
+        <div class="chips" id="planFilters" role="group" aria-label="Фильтр пунктов">
+          <button class="chip" data-f="all" type="button">Все</button>
+          <button class="chip" data-f="todo" type="button">Осталось</button>
+          <button class="chip" data-f="done" type="button">Готово</button>
+        </div>
+
+        <div id="planPhases"></div>
+
+        <div class="add-row">
+          <input type="text" id="planNew" maxlength="140" placeholder="Добавить свой пункт, например: купить боты" aria-label="Новый пункт планера">
+          <button class="btn" id="planAddBtn" type="button">Добавить</button>
+        </div>
+        <div class="plan-done" id="planDone">Все пункты отмечены. Это подготовка, а не допуск: итоговые требования определяют руководитель практики и предприятие.</div>
+        <button class="btn planner-reset" id="planReset" type="button">Сбросить чек-лист</button>
+
+        <div class="src-block">
+          <p class="src-title">Источники и статус проверки этого раздела</p>
+          <div class="src-row"><span class="status ok">✓ сверено</span> <b>Порядок допуска, группа I, медкомиссия</b> — приказ Минтруда России от 15.12.2020 № 903н (ред. от 29.04.2022 № 279н), КонсультантПлюс · проверено 09.2026.</div>
+          <div class="src-row"><span class="status emp">эмпирика</span> <b>Порядок действий по фазам подготовки</b> — обобщённая практика (не единый норматив), порядок на конкретном предприятии может отличаться — сверяйте с руководителем практики.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 03 REFERENCE -->
+    <section class="section" id="s3">
+      <div class="wrap">
+        <p class="kicker">Модуль 03</p>
+        <h2>Интеллект-справочники</h2>
+        <p class="lede">Базовый набор источников, на которые реально опираются в отрасли — от нормативных документов до отраслевых порталов.</p>
+
+        <details class="acc-item" open>
+          <summary>Нормативная база (обязательно знать в лицо)</summary>
+          <div class="acc-body">
+            <ul>
+              <li><b>ПУЭ</b> — Правила устройства электроустановок: основной технический документ по проектированию и монтажу.</li>
+              <li><b>ПТЭЭП</b> — Правила технической эксплуатации электроустановок потребителей.</li>
+              <li><b>Правила по охране труда при эксплуатации электроустановок</b> — приказ Минтруда России от 15.12.2020 № 903н (действующая редакция с учётом последующих изменений).</li>
+              <li><b>ГОСТ Р 12.1.019</b> и смежные ГОСТы по электробезопасности и СИЗ.</li>
+              <li><b>СП (своды правил)</b> по электроснабжению зданий и сооружений — приходят на смену части СНиП.</li>
+            </ul>
+          </div>
+        </details>
+
+        <details class="acc-item">
+          <summary>Где искать актуальные редакции документов</summary>
+          <div class="acc-body">
+            <ul>
+              <li>Официальные правовые системы («КонсультантПлюс», «Гарант») — для сверки действующей редакции перед использованием документа в работе.</li>
+              <li>Сайт Ростехнадзора — приказы, разъяснения, реестр аварий и несчастных случаев в электроэнергетике.</li>
+              <li>Отраслевые порталы («Электрик.info», «ЭлектроСтандарт», «Новости электротехники») — разборы норм понятным языком, но не заменяют первоисточник.</li>
+              <li>Библиотека вашего учебного заведения / методкабинет предприятия — часто там уже собраны актуальные версии с грифом.</li>
+            </ul>
+          </div>
+        </details>
+
+        <details class="acc-item">
+          <summary>Что взять с собой в первый день на объект</summary>
+          <div class="acc-body">
+            <ul>
+              <li>Краткая выжимка по группам электробезопасности (Модуль 04).</li>
+              <li>Личный словарь сокращений (Модуль 05) — на объекте говорят «на языке отрасли» без расшифровок.</li>
+              <li>Контакты руководителя практики и ответственного за охрану труда участка.</li>
+            </ul>
+            <p class="notice">Правило: не полагайся на память в вопросах безопасности — держи под рукой карточку с алгоритмом действий при поражении электротоком и номера аварийных служб объекта.</p>
+          </div>
+        </details>
+
+        <div class="src-block">
+          <p class="src-title">Источники и статус проверки этого раздела</p>
+          <div class="src-row"><span class="status ok">✓ сверено</span> <b>Правила по охране труда при эксплуатации электроустановок</b> — приказ Минтруда России от 15.12.2020 № 903н, КонсультантПлюс · проверено 09.2026.</div>
+          <div class="src-row"><span class="status check">сверьте сами</span> <b>ПУЭ, ПТЭЭП, ГОСТ Р 12.1.019, своды правил</b> — названия и статус документов не проверялись по первоисточнику сегодня; перед использованием откройте действующую редакцию в КонсультантПлюс/Гарант или на сайте Ростехнадзора.</div>
+          <div class="src-row"><span class="status emp">эмпирика</span> <b>Рекомендации «что взять с собой»</b> — практический совет составителей путеводителя, не норма.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 04 SAFETY -->
+    <section class="section" id="s4">
+      <div class="wrap">
+        <p class="kicker">Модуль 04</p>
+        <h2>Безопасность</h2>
+        <p class="lede">Электроэнергетика — одна из немногих отраслей, где нарушение регламента может стоить жизни в течение секунд. Здесь — допуск, подготовка рабочего места, СИЗ, плакаты, первая помощь и тренажёр «что делать?». Всё это учебная опора, а не замена инструктажа и допуска.</p>
+
+        <div class="tabs" id="sfTabs" role="tablist" aria-label="Разделы безопасности">
+          <button class="tab on" type="button" role="tab" data-p="sf-access">Допуск</button>
+          <button class="tab" type="button" role="tab" data-p="sf-prep">Подготовка места</button>
+          <button class="tab" type="button" role="tab" data-p="sf-ppe">СИЗ</button>
+          <button class="tab" type="button" role="tab" data-p="sf-signs">Плакаты</button>
+          <button class="tab" type="button" role="tab" data-p="sf-aid">Первая помощь</button>
+          <button class="tab" type="button" role="tab" data-p="sf-sim">Что делать?</button>
+        </div>
+
+        <div class="tabpane on" id="sf-access">
+          <div class="grid cols-2">
+            <div class="card">
+              <h3>Группы допуска I–V</h3>
+              <p>Группа I присваивается любому, кто работает рядом с электроустановками (даже не электротехническому персоналу) — через инструктаж. Группы II–V даются электротехническому персоналу по результатам проверки знаний и зависят от квалификации и стажа. Конкретные требования — в приказе Минтруда № 903н.</p>
+            </div>
+            <div class="card">
+              <h3>Кто отвечает за допуск</h3>
+              <p>Порядок проверки знаний и допуска определяет приказ Минтруда № 903н. На предприятии работает комиссия по проверке знаний; допуск к работе оформляется работодателем. Самовольно браться за работы в электроустановках нельзя.</p>
+            </div>
+          </div>
+          <div class="phase">
+            <h4>Организационные мероприятия — общая схема</h4>
+            <ol class="steps-ol">
+              <li>Оформление работы: наряд-допуск, распоряжение или перечень работ в порядке текущей эксплуатации.</li>
+              <li>Выдача разрешения на подготовку рабочих мест и на допуск.</li>
+              <li>Подготовка рабочего места и допуск бригады.</li>
+              <li>Надзор во время работы.</li>
+              <li>Оформление перерывов, переводов на другое место и окончания работ.</li>
+            </ol>
+            <p class="small-note">Перечень изложен обобщённо — точный состав и порядок сверяйте с главой об организационных мероприятиях приказа № 903н.</p>
+          </div>
+        </div>
+
+        <div class="tabpane" id="sf-prep">
+          <p class="lede" style="margin-top:6px">При работах со снятием напряжения рабочее место готовят в строгом порядке. Попробуй расставить шаги по порядку — нажимай их по очереди.</p>
+          <div class="order-game" id="ordGame">
+            <div class="og-pool" id="ordPool"></div>
+            <ol class="og-picked" id="ordPicked"></ol>
+            <div class="og-msg" id="ordMsg" aria-live="polite"></div>
+            <button class="btn" type="button" id="ordReset">Сначала</button>
+          </div>
+          <div class="notice">Ключевой принцип отрасли — «работа со снятым напряжением». Даже при уверенности, что установка отключена, отсутствие напряжения проверяют указателем напряжения, а не «на слово».</div>
+        </div>
+
+        <div class="tabpane" id="sf-ppe">
+          <div class="grid cols-3">
+            <div class="card"><h3 style="font-size:15px">Каска и очки</h3><p>Защита головы и глаз обязательна на любом действующем объекте, независимо от того, какая именно работа выполняется.</p></div>
+            <div class="card"><h3 style="font-size:15px">Диэлектрические перчатки</h3><p>Основное средство защиты при работах в электроустановках — со сроком испытаний и клеймом на изделии.</p></div>
+            <div class="card"><h3 style="font-size:15px">Указатель напряжения</h3><p>Проверка отсутствия напряжения перед началом работ — обязательный этап подготовки рабочего места.</p></div>
+          </div>
+          <div class="phase">
+            <h4>Проверь СИЗ перед применением — отметь по порядку</h4>
+            <div class="checklist" id="ppeCheck" data-key="ppe"></div>
+            <div class="cl-bar"><i id="ppeBar"></i></div>
+            <div class="cl-txt" id="ppeTxt"></div>
+          </div>
+        </div>
+
+        <div class="tabpane" id="sf-signs">
+          <p class="lede" style="margin-top:6px">Плакаты безопасности — часть технических мероприятий. Ниже схематичные иллюстрации (не официальные образцы): смысл и расположение важнее, чем точный дизайн.</p>
+          <div class="signs" id="signsGrid"></div>
+          <p class="small-note">Нажми на плакат — появится, когда и где его вывешивают.</p>
+          <div class="sign-info" id="signInfo" aria-live="polite">Выбери плакат.</div>
+        </div>
+
+        <div class="tabpane" id="sf-aid">
+          <p class="lede" style="margin-top:6px">Если рядом пострадал от электрического тока. Общая последовательность — для запоминания; практические навыки даёт только обучение первой помощи.</p>
+          <ol class="aid-list" id="aidList"></ol>
+          <div class="notice"><b>Звонить:</b> 103 (скорая) или 112 (единый номер). Приказ № 903н требует обучения первой помощи до допуска к самостоятельной работе (п. 2.2).</div>
+        </div>
+
+        <div class="tabpane" id="sf-sim">
+          <div class="sim" id="sim">
+            <div class="sim-meta"><span id="simCnt"></span><span id="simScore"></span></div>
+            <h4 id="simQ"></h4>
+            <div class="sim-opts" id="simOpts"></div>
+            <div class="sim-exp" id="simExp" aria-live="polite"></div>
+            <button class="btn primary" type="button" id="simNext" hidden>Дальше</button>
+          </div>
+        </div>
+
+        <h3 class="sub-h">Видео по теме</h3>
+        <p class="small-note" style="margin-top:0">Ссылки ведут на поиск по RuTube. Видео частных авторов могут отставать от текущей редакции правил — сверяйтесь с приказом № 903н.</p>
+        <div class="chips-links" id="videoSafety"></div>
+
+        <div class="src-block">
+          <p class="src-title">Источники и статус проверки этого раздела</p>
+          <div class="src-row"><span class="status ok">✓ сверено</span> <span class="src-t"><b>Группы электробезопасности I–V, порядок проверки знаний, состав комиссии; обучение первой помощи до допуска (п. 2.2)</b> — приказ Минтруда России от 15.12.2020 № 903н, текст на <a href="https://www.nstu.ru/static_files/63200/Mintrud_Pr_%20903_15.12.2020.pdf" target="_blank" rel="noopener">сайте НГТУ (pdf)</a> и в <a href="https://base.garant.ru/400164786/" target="_blank" rel="noopener">«Гарант»</a> · проверено 11.2026.</span></div>
+          <div class="src-row"><span class="status ok">✓ сверено</span> <span class="src-t"><b>Шесть технических мероприятий и их порядок</b> — п. 16.1 приказа № 903н (отключения; меры против ошибочного включения; запрещающие плакаты; проверка отсутствия напряжения; заземление; указательные плакаты и ограждение) · проверено 11.2026.</span></div>
+          <div class="src-row"><span class="status check">сверьте сами</span> <span class="src-t"><b>Организационные мероприятия, образцы и места вывешивания плакатов, периодичность переаттестации, проверка СИЗ</b> — обобщено, номера пунктов не сверялись; ищите в актуальной редакции приказа № 903н и в нормах на средства защиты.</span></div>
+          <div class="src-row"><span class="status emp">эмпирика</span> <span class="src-t"><b>Первая помощь, сценарии «Что делать?», плакаты-иллюстрации</b> — учебное обобщение авторов; не заменяет курс первой помощи и инструктаж работодателя. Содержимое найденных видео не проверялось.</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 05 DICTIONARY -->
+    <section class="section" id="s5">
+      <div class="wrap">
+        <p class="kicker">Модуль 05</p>
+        <h2>Рабочий словарь</h2>
+        <p class="lede">На объекте говорят аббревиатурами и профессиональным сленгом без расшифровки. Здесь собрано 60+ ключевых терминов, аббревиатур и полевых выражений с примерами живой речи. Ищи нужные сокращения, фильтруй по статусу изучения, проверяй себя во флеш-карточках или блиц-тесте и добавляй свои термины прямо с практики.</p>
+
+        <div class="g-tools">
+          <div class="g-search-row">
+            <input class="g-search" id="gSearch" type="search" placeholder="Найти аббревиатуру, расшифровку или слово из примера…" aria-label="Поиск по словарю" autocomplete="off">
+            <div class="g-status-switch" id="gStatusSwitch" role="group" aria-label="Статус изучения">
+              <button type="button" class="on" data-gs="all">Все</button>
+              <button type="button" data-gs="todo">Учить</button>
+              <button type="button" data-gs="known">Выучено</button>
+            </div>
+          </div>
+
+          <div class="chips" id="gChips" role="group" aria-label="Категории словаря" style="margin-top:0"></div>
+
+          <div class="g-top">
+            <div class="g-prog-wrap">
+              <div class="g-prog-bar"><i id="gProgFill"></i></div>
+              <span class="g-stat" id="gStat"></span>
+            </div>
+            <div class="g-mode-btns">
+              <button class="btn" id="gTrainBtn" type="button">Карточки</button>
+              <button class="btn" id="gQuizBtn" type="button">Блиц-тест</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Режим карточек -->
+        <div class="trainer" id="trainer">
+          <div class="g-stat" id="trMeta"></div>
+          <div class="tr-term" id="trTerm"></div>
+          <div class="tr-full" id="trFull"></div>
+          <div class="tr-def" id="trDef"></div>
+          <div class="tr-ex" id="trEx"></div>
+          <div class="tr-btns">
+            <button class="btn" id="trShow" type="button">Показать ответ</button>
+            <button class="btn primary" id="trKnow" type="button" hidden>✓ Знаю</button>
+            <button class="btn" id="trAgain" type="button" hidden>Повторить позже</button>
+          </div>
+        </div>
+
+        <!-- Режим блиц-теста -->
+        <div class="g-quiz" id="gQuiz">
+          <div class="g-stat" id="gqMeta">Серия правильных ответов: 0</div>
+          <div class="gq-q" id="gqQuestion"></div>
+          <div class="gq-opts" id="gqOpts"></div>
+          <div class="gq-feedback" id="gqFeedback"></div>
+          <div class="tr-btns">
+            <button class="btn primary" id="gqNext" type="button" hidden>Следующий вопрос →</button>
+          </div>
+        </div>
+
+        <div class="g-grid" id="gGrid"></div>
+        <div class="g-empty" id="gEmpty">Ничего не найдено по текущим фильтрам. Попробуй изменить запрос или переключить фильтр «Все».</div>
+
+        <!-- Добавление своего термина -->
+        <details class="g-add-box" id="gAddBox">
+          <summary>+ Записать свой термин или сокращение с объекта</summary>
+          <div class="g-add-form">
+            <input type="text" id="gNewTerm" maxlength="40" placeholder="Сокращение / термин (напр. ЗНР)">
+            <select id="gNewCat" aria-label="Категория нового термина">
+              <option value="net">Сети и подстанции</option>
+              <option value="prot">РЗА, автоматика и замеры</option>
+              <option value="doc">Документы и роли</option>
+              <option value="safe">Безопасность и СИЗ</option>
+              <option value="slang">Язык объекта (сленг)</option>
+            </select>
+            <input type="text" id="gNewFull" class="full-row" maxlength="90" placeholder="Полная расшифровка (необязательно)">
+            <input type="text" id="gNewDef" class="full-row" maxlength="220" placeholder="Краткое объяснение своими словами">
+            <div class="full-row" style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
+              <button class="btn primary" id="gAddBtn" type="button">Сохранить в словарь</button>
+              <button class="mini" id="gResetKnown" type="button">Сбросить отметки «выучено»</button>
+            </div>
+          </div>
+        </details>
+
+        <div class="src-block">
+          <p class="src-title">Источники и статус проверки этого раздела</p>
+          <div class="src-row"><span class="status emp">общая лексика</span> <b>Все определения и примеры</b> — общепринятая отраслевая терминология из ПУЭ, ПТЭЭП, Приказа № 903н, учебной литературы по электротехнике и разговорной практики оперативного персонала; формулировки адаптированы для быстрого понимания новичком.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 06 EQUIPMENT -->
+    <section class="section" id="s6">
+      <div class="wrap">
+        <p class="kicker">Модуль 06</p>
+        <h2>Чек: оборудование, монтаж, техника</h2>
+        <p class="lede">На старте не нужно закупать всё сразу — но важно понимать, что действительно нельзя покупать «подешевле».</p>
+
+        <div class="tbl-wrap"><table class="eq-table">
+          <thead><tr><th>Категория</th><th>Что проверять</th><th>Где брать</th></tr></thead>
+          <tbody>
+            <tr><td>СИЗ (перчатки, боты, коврики)</td><td>Сертификат соответствия, дата очередного диэлектрического испытания — без действующего штампа изделие использовать нельзя</td><td>Специализированные поставщики СИЗ, аккредитованные под электротехнику — не универсальный масс-маркет</td></tr>
+            <tr><td>Ручной инструмент</td><td>Изолированные рукоятки с маркировкой рабочего напряжения (1000 В), отсутствие повреждений изоляции</td><td>Профильные магазины электротехники, проверенные бренды инструмента для электромонтажа</td></tr>
+            <tr><td>Указатели напряжения, токоизмерительные клещи</td><td>Действующая поверка (это средство измерения), соответствие классу напряжения объекта</td><td>Специализированные метрологические / электротехнические поставщики</td></tr>
+            <tr><td>Кабельно-проводниковая продукция</td><td>Соответствие ГОСТ/ТУ, маркировка на изоляции, документы от производителя — экономия здесь напрямую повышает риск возгорания</td><td>Официальные дилеры заводов-изготовителей, а не случайные партии «с рынка»</td></tr>
+            <tr><td>Автоматика и защитная аппаратура</td><td>Оригинальность (риск подделок высок), соответствие номиналов проекту</td><td>Авторизованные дистрибьюторы производителя</td></tr>
+          </tbody>
+        </table></div>
+        <h3 class="sub-h">Схема: путь электроэнергии</h3>
+        <div class="figure">
+          <svg viewBox="0 0 760 170" role="img" aria-label="Схема: электростанция, повышающая подстанция, линия электропередачи, понижающая подстанция, потребитель" class="fig-svg">
+            <g fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="10" y="50" width="110" height="70" rx="8"/><rect x="170" y="50" width="110" height="70" rx="8"/>
+              <rect x="330" y="50" width="110" height="70" rx="8"/><rect x="490" y="50" width="110" height="70" rx="8"/><rect x="650" y="50" width="100" height="70" rx="8"/>
+              <path d="M120 85h50M280 85h50M440 85h50M600 85h50"/>
+              <path d="M160 79l10 6-10 6M320 79l10 6-10 6M480 79l10 6-10 6M640 79l10 6-10 6"/>
+            </g>
+            <g fill="currentColor" font-size="13" text-anchor="middle" font-family="Segoe UI,Roboto,Arial,sans-serif">
+              <text x="65" y="82">Электро-</text><text x="65" y="99">станция</text>
+              <text x="225" y="82">Повышающая</text><text x="225" y="99">подстанция</text>
+              <text x="385" y="82">Линии</text><text x="385" y="99">110–750 кВ</text>
+              <text x="545" y="82">Понижающая</text><text x="545" y="99">подстанция</text>
+              <text x="700" y="82">Потреби-</text><text x="700" y="99">тель</text>
+              <text x="65" y="150" opacity=".7">выработка</text><text x="225" y="150" opacity=".7">меньше потерь</text><text x="385" y="150" opacity=".7">передача</text><text x="545" y="150" opacity=".7">распределение</text><text x="700" y="150" opacity=".7">0,4 кВ</text>
+            </g>
+          </svg>
+          <p class="small-note">Схема условная: уровни напряжения обобщены для наглядности и зависят от конкретной сети.</p>
+        </div>
+
+        <h3 class="sub-h">Видео по теме</h3>
+        <p class="small-note" style="margin-top:0">Ссылки ведут на поиск по RuTube; предпочитайте каналы вузов, колледжей и энергокомпаний. Содержимое найденных видео не проверялось.</p>
+        <div class="chips-links" id="videoTech"></div>
+
+        <div class="notice">Общее правило: для всего, что касается защиты жизни (СИЗ, изоляция, кабель) — экономия на цене почти всегда означает экономию на безопасности. Разница в цене между сертифицированным и несертифицированным изделием обычно куда меньше, чем кажется.</div>
+
+        <div class="src-block">
+          <p class="src-title">Источники и статус проверки этого раздела</p>
+          <div class="src-row"><span class="status emp">эмпирика</span> <span class="src-t"><b>Схема «путь электроэнергии»</b> — упрощённая иллюстрация авторов, не чертёж; уровни напряжения обобщены.</span></div>
+          <div class="src-row"><span class="status emp">эмпирика</span> <b>Вся таблица «что проверять / где брать»</b> — практическая рекомендация составителей путеводителя, основана на общих требованиях к сертификации СИЗ и электрооборудования, а не на одном конкретном нормативе. Не является рекламой и не называет конкретных продавцов.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 07 LEGAL -->
+    <section class="section" id="s7">
+      <div class="wrap">
+        <p class="kicker">Модуль 07</p>
+        <h2>Уголовная ответственность</h2>
+        <p class="lede">Работа в электроэнергетике — это не только техника, но и юридическая ответственность за жизнь и здоровье людей, а также за имущество. Вот ключевые статьи, о которых должен знать каждый, кто подписывает наряд-допуск или отвечает за участок.</p>
+
+        <div class="law-card">
+          <div class="art mono">ст. 143 УК РФ <span class="status check" style="margin-left:8px">сверьте сами</span></div>
+          <p><b>Нарушение требований охраны труда.</b> Применяется к лицу, на которое возложены обязанности по соблюдению правил охраны труда, если нарушение повлекло тяжкий вред здоровью, а при гибели человека — более строгое наказание вплоть до лишения свободы.</p>
+        </div>
+        <div class="law-card">
+          <div class="art mono">ст. 219 УК РФ <span class="status ok" style="margin-left:8px">✓ сверено</span></div>
+          <p><b>Нарушение требований пожарной безопасности.</b> Прямо применима к электроэнергетике — большинство производственных пожаров начинаются именно с нарушений при эксплуатации электроустановок. Ответственность ужесточается, если нарушение повлекло причинение вреда здоровью или гибель людей.</p>
+        </div>
+        <div class="law-card">
+          <div class="art mono">ст. 217 УК РФ <span class="status check" style="margin-left:8px">сверьте сами</span></div>
+          <p><b>Нарушение требований промышленной безопасности на опасных производственных объектах.</b> Актуальна для энергообъектов, отнесённых к категории опасных производственных объектов.</p>
+        </div>
+        <div class="law-card">
+          <div class="art mono">КоАП РФ <span class="status check" style="margin-left:8px">сверьте сами</span></div>
+          <p>Помимо уголовной, действует административная ответственность (штрафы, приостановка деятельности) — например, за нарушение правил безопасности при эксплуатации энергоустановок и нарушение требований пожарного режима.</p>
+        </div>
+
+        <div class="notice">Формулировки и номера статей периодически меняются вместе с редакциями УК РФ и КоАП РФ. Это ориентир для понимания серьёзности темы, а не юридическая консультация — перед реальной ситуацией сверяйтесь с действующей редакцией закона или обращайтесь к юристу предприятия.</div>
+
+        <div class="src-block">
+          <p class="src-title">Источники и статус проверки этого раздела</p>
+          <div class="src-row"><span class="status ok">✓ сверено</span> <b>ст. 219 УК РФ</b> — подтверждена по научной статье об уголовной ответственности за нарушение требований пожарной безопасности (journals.igps.ru) · проверено 09.2026.</div>
+          <div class="src-row"><span class="status check">сверьте сами</span> <b>ст. 143, ст. 217 УК РФ, статьи КоАП РФ</b> — приведены по общему знанию отрасли, конкретные номера и формулировки не проверялись по первоисточнику сегодня. Откройте актуальную редакцию УК РФ/КоАП РФ перед использованием в реальной ситуации.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 08 SOFTWARE -->
+    <section class="section" id="s8">
+      <div class="wrap">
+        <p class="kicker">Модуль 08</p>
+        <h2>Требуемые программы для работы</h2>
+        <p class="lede">Набор инструментов зависит от направления — но эти программы встречаются в отрасли чаще всего, и разумно познакомиться с ними ещё до практики.</p>
+
+        <div class="grid cols-2" style="margin-top:20px">
+          <div class="card soft-card"><div class="soft-icon">nC</div><div><h3 style="font-size:16px">nanoCAD / nanoCAD Электро</h3><p>Российская система черчения и проектирования: однолинейные и принципиальные схемы, планы расположения оборудования. Формат DWG позволяет работать с чертежами, которые остались от прежних проектов. Базовые курсы по nanoCAD — хорошая инвестиция ещё на 1–2 курсе.</p></div></div>
+          <div class="card soft-card"><div class="soft-icon">КЭ</div><div><h3 style="font-size:16px">КОМПАС-3D / КОМПАС-Электрик</h3><p>Отечественная система проектирования от компании «АСКОН»: электрические схемы и чертежи по ГОСТ (ЕСКД). Особенно востребована на предприятиях, перешедших на российское ПО.</p></div></div>
+          <div class="card soft-card"><div class="soft-icon">РЗ</div><div><h3 style="font-size:16px">Программы наладки РЗА</h3><p>Специализированное ПО производителей терминалов защиты («Экра», «Бреслер», «Динамика» и аналоги) — изучается уже внутри компании, но полезно знать, что оно существует.</p></div></div>
+          <div class="card soft-card"><div class="soft-icon">RW</div><div><h3 style="font-size:16px">RastrWin / аналоги</h3><p>Расчёт установившихся режимов электрических сетей — используется инженерами режимных служб и проектировщиками.</p></div></div>
+          <div class="card soft-card"><div class="soft-icon">SM</div><div><h3 style="font-size:16px">SMath Studio / Р7-Офис, МойОфис, LibreOffice Calc</h3><p>Инженерные расчёты — токов КЗ, уставок защит, кабельных нагрузок. SMath Studio — программа для инженерных расчётов с привычной записью формул, а табличные редакторы российских офисных пакетов подходят для расчётных таблиц. Уверенное владение таблицами часто важнее, чем кажется на старте.</p></div></div>
+          <div class="card soft-card"><div class="soft-icon">SC</div><div><h3 style="font-size:16px">SCADA-системы</h3><p>Системы диспетчерского управления и сбора данных — общее понимание принципов работы пригодится в диспетчерских и на автоматизированных подстанциях.</p></div></div>
+        </div>
+        <div class="notice">Начать стоит с бесплатных вводных курсов на российских платформах (Stepik, RuTube, VK Видео) и на сайтах самих разработчиков ПО — например, «АСКОН» (КОМПАС) и «Нанософт» (nanoCAD). Условия учебных и бесплатных лицензий уточняйте на сайтах производителей, они меняются.</div>
+
+        <div class="src-block">
+          <p class="src-title">Источники и статус проверки этого раздела</p>
+          <div class="src-row"><span class="status emp">эмпирика</span> <b>Названия ПО (nanoCAD, КОМПАС-Электрик, ЭКРА/Бреслер/Динамика, RastrWin и др.)</b> — обобщение требований вакансий отрасли (hh.ru) и практики перехода предприятий на российское ПО. Конкретный набор ПО зависит от работодателя.</div>
+          <div class="src-row"><span class="status check">сверьте сами</span> <b>Условия учебных и бесплатных лицензий</b> — не проверялись по сайтам разработчиков, уточняйте у «АСКОН», «Нанософт», разработчиков SMath Studio и офисных пакетов.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 09 QUIZ -->
+    <section class="section" id="s9" data-anchor="diagnosis">
+      <div class="wrap" id="diagnosis">
+        <p class="kicker">Модуль 09</p>
+        <h2>Профдиагностика</h2>
+        <p class="lede">Два теста. Первый — 12 вопросов: покажет твой профиль по четырём направлениям и подберёт три профессии из Модуля 01. Второй — 8 утверждений о готовности к условиям работы в отрасли.</p>
+
+        <div class="tabs" id="dgTabs" role="tablist" aria-label="Тесты">
+          <button class="tab on" type="button" role="tab" data-p="dg-test">Тест «Мой профиль»</button>
+          <button class="tab" type="button" role="tab" data-p="dg-ready">Готовность к условиям</button>
+        </div>
+
+        <div class="tabpane on" id="dg-test">
+          <div class="quiz-box" id="quizBox" style="max-width:720px">
+            <div class="q-meta"><span id="qCounter">Вопрос 1 из 12</span><span><span id="qBack" class="q-link">← назад</span> · <span id="qReset" class="q-link">сначала</span></span></div>
+            <div class="q-prog"><i id="qProg"></i></div>
+            <div id="qStepBox"></div>
+            <div class="q-result" id="qResult">
+              <p class="kicker mono">Результат</p>
+              <div class="prof-name" id="qProf">—</div>
+              <p id="qDesc" style="color:var(--dim); font-size:14.5px; margin-top:8px;"></p>
+              <div class="ax-bars" id="qAxes"></div>
+              <h4 style="margin-top:20px; font-size:15px">Подходящие профессии из Модуля 01</h4>
+              <div class="top3" id="qTop"></div>
+              <button class="btn q-restart" id="qRestart" type="button">Пройти заново</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="tabpane" id="dg-ready">
+          <div class="quiz-box" style="max-width:720px">
+            <p style="margin:0 0 12px; color:var(--dim); font-size:14px">Отметь утверждения, с которыми согласен.</p>
+            <div class="checklist" id="readyCheck" data-key="ready"></div>
+            <div class="cl-bar"><i id="readyBar"></i></div>
+            <div class="cl-txt" id="readyTxt"></div>
+          </div>
+        </div>
+
+        <div class="src-block">
+          <p class="src-title">Источники и статус проверки этого раздела</p>
+          <div class="src-row"><span class="status emp">не норматив</span> <span class="src-t"><b>Результат диагностики</b> — ориентировочная самооценка по вопросам, составленным авторами путеводителя; это не профессиональный психологический тест и не оценка пригодности. Привязка направлений к профессиям — эмпирика авторов.</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 10 COMPANIES -->
+    <section class="section" id="s10">
+      <div class="wrap">
+        <p class="kicker">Модуль 10</p>
+        <h2>Компании</h2>
+        <p class="lede">Крупные структуры отрасли, где регулярно набирают практикантов и молодых специалистов — большинство из них сотрудничают с профильными вузами и колледжами напрямую.</p>
+
+        <div class="grid cols-2" style="margin-top:20px">
+          <div class="card co-card"><div><h3>Россети / ФСК ЕЭС</h3><p>Крупнейший электросетевой холдинг страны, отвечает за магистральные и распределительные сети практически по всей России. Ведёт соглашения о сотрудничестве с десятками вузов и техникумов, есть отдельные молодёжные программы.</p></div><div class="co-scale">сети</div></div>
+          <div class="card co-card"><div><h3>РусГидро</h3><p>Крупнейший гидроэнергетический холдинг, объекты — от Кавказа до Камчатки. Проводит студенческие энергетические школы с практическими кейсами и стажировками для победителей.</p></div><div class="co-scale">генерация</div></div>
+          <div class="card co-card"><div><h3>Интер РАО</h3><p>Диверсифицированный энергохолдинг: генерация, энергосбыт, международный энерготрейдинг. Единственный оператор экспорта-импорта электроэнергии в РФ.</p></div><div class="co-scale">генерация · сбыт</div></div>
+          <div class="card co-card"><div><h3>Региональные сетевые компании (МРСК/филиалы)</h3><p>Локальные филиалы крупных холдингов — часто именно туда проще всего попасть студенту из своего региона на первую практику.</p></div><div class="co-scale">сети</div></div>
+          <div class="card co-card"><div><h3>Пусконаладочные и проектные организации</h3><p>Меньше по размеру, но дают самый плотный практический опыт с оборудованием разных производителей — хороший вариант для будущих инженеров РЗА и наладчиков.</p></div><div class="co-scale">ПНР · проект</div></div>
+          <div class="card co-card"><div><h3>Промышленные предприятия (свои энергослужбы)</h3><p>Заводы и комбинаты с собственной энергетической инфраструктурой — металлургия, нефтехимия, добыча — часто предлагают вахтовые программы с полным соцпакетом уже для студентов.</p></div><div class="co-scale">пром. энергетика</div></div>
+        </div>
+        <div class="notice">Практический совет: на практику проще попасть через профильную кафедру/колледж — у крупных компаний уже есть договорные потоки. Если договора нет, писать напрямую в отдел по работе с молодыми специалистами обычно эффективнее, чем через общую вакансию.</div>
+
+        <div class="src-block">
+          <p class="src-title">Источники и статус проверки этого раздела</p>
+          <div class="src-row"><span class="status ok">✓ сверено</span> <b>Россети / ФСК ЕЭС</b> — презентация молодёжных программ компании (rspp.ru) · проверено 09.2026.</div>
+          <div class="src-row"><span class="status ok">✓ сверено</span> <b>РусГидро</b> — страница компании на hh.ru и материалы о Весенней студенческой энергетической школе · проверено 09.2026.</div>
+          <div class="src-row"><span class="status ok">✓ сверено</span> <b>Интер РАО</b> — описание компании на career.habr.com · проверено 09.2026.</div>
+          <div class="src-row"><span class="status emp">эмпирика</span> <b>Региональные сети, ПНР-организации, промышленные энергослужбы</b> — обобщённые категории, не привязаны к одной компании.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 11 LINKS & MEDIA -->
+    <section class="section" id="s11">
+      <div class="wrap">
+        <p class="kicker">Модуль 11</p>
+        <h2>Ссылки, фото и видео</h2>
+        <p class="lede">Куда идти за первоисточниками и как посмотреть оборудование вживую. Видео по темам лежат в модулях 04 и 06, а схема «путь электроэнергии» — в модуле 06. Ссылки открываются в новой вкладке.</p>
+
+        <h3 class="sub-h">Первоисточники и сайты</h3>
+        <div class="links-grid" id="linksGrid"></div>
+
+        <h3 class="sub-h">Фото оборудования — смотреть вживую</h3>
+        <p class="small-note" style="margin-top:0">Ссылки ведут на поиск картинок; оценивайте источник снимков сами.</p>
+        <div class="chips-links" id="photoLinks"></div>
+
+        <div class="src-block">
+          <p class="src-title">Источники и статус проверки этого раздела</p>
+          <div class="src-row"><span class="status ok">✓ сверено</span> <span class="src-t"><b>Приказ № 903н</b> — ссылки на текст в «Гарант» и на сайте НГТУ открывались при проверке 11.2026.</span></div>
+          <div class="src-row"><span class="status check">сверьте сами</span> <span class="src-t"><b>Официальные сайты, платформы, поисковые ссылки</b> — ведут на главные страницы и страницы поиска; адреса разделов (карьера, документы) на сайтах меняются, ищите их внутри. Содержимое найденных фото не проверялось.</span></div>
+          <div class="src-row">
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      «Под напряжением» — учебный путеводитель, а не нормативный документ. Он не заменяет обучение, инструктаж, локальные инструкции предприятия, наряд-допуск и распоряжения ответственных лиц. Каждый раздел содержит блок «Источники и статус проверки» — часть утверждений сверена по первоисточнику (отмечено «✓ сверено»), часть основана на открытых вакансиях и практике отрасли (отмечено «эмпирика») и требует уточнения на месте работы, часть нормативных ссылок требует самостоятельной сверки по актуальной редакции (отмечено «сверьте сами»).
+    </footer>
+  </main>
+</div>
+
+<script>
+if(window.NodeList && !NodeList.prototype.forEach){ NodeList.prototype.forEach = Array.prototype.forEach; }
+(function(){
+  var sections = [
+    {id:'s1', n:'01', t:'Карточки профессий'},
+    {id:'s2', n:'02', t:'Рабочий планер'},
+    {id:'s3', n:'03', t:'Интеллект-справочники'},
+    {id:'s4', n:'04', t:'Безопасность'},
+    {id:'s5', n:'05', t:'Рабочий словарь'},
+    {id:'s6', n:'06', t:'Оборудование и монтаж'},
+    {id:'s7', n:'07', t:'Уголовная ответственность'},
+    {id:'s8', n:'08', t:'Нужные программы'},
+    {id:'s9', n:'09', t:'Профдиагностика'},
+    {id:'s10', n:'10', t:'Компании'},
+    {id:'s11', n:'11', t:'Ссылки, фото, видео'}
+  ];
+
+  var rail = document.getElementById('rail');
+  var toprail = document.getElementById('toprail');
+  sections.forEach(function(s){
+    var b = document.createElement('button');
+    b.className = 'breaker'; b.dataset.target = s.id;
+    b.innerHTML = '<span class="num mono">'+s.n+'</span><span class="sw"></span><span class="label">'+s.t+'</span>';
+    b.addEventListener('click', function(){ document.getElementById(s.id).scrollIntoView({behavior:'smooth'}); });
+    rail.appendChild(b);
+
+    var tb = document.createElement('button');
+    tb.dataset.target = s.id; tb.textContent = s.n;
+    tb.addEventListener('click', function(){ document.getElementById(s.id).scrollIntoView({behavior:'smooth'}); });
+    toprail.appendChild(tb);
+  });
+
+  var railBtns = rail.querySelectorAll('.breaker');
+  var topBtns = toprail.querySelectorAll('button');
+  var observer = window.IntersectionObserver ? new IntersectionObserver(function(entries){
+    entries.forEach(function(e){
+      if(e.isIntersecting){
+        railBtns.forEach(function(b){ b.classList.toggle('active', b.dataset.target === e.target.id); });
+        topBtns.forEach(function(b){ b.classList.toggle('active', b.dataset.target === e.target.id); });
+      }
+    });
+  }, {rootMargin:'-40% 0px -55% 0px'}) : null;
+  if(observer) sections.forEach(function(s){ observer.observe(document.getElementById(s.id)); });
+
+  // theme toggle
+  var themeBtns = document.querySelectorAll('[data-theme-btn]');
+  function setTheme(mode){
+    if(mode === 'system'){ document.documentElement.removeAttribute('data-theme'); }
+    else { document.documentElement.setAttribute('data-theme', mode); }
+    themeBtns.forEach(function(b){ b.classList.toggle('on', b.dataset.themeBtn === mode); });
+    try{ localStorage.setItem('guide-theme', mode); }catch(e){}
+  }
+  themeBtns.forEach(function(b){ b.addEventListener('click', function(){ setTheme(b.dataset.themeBtn); }); });
+  try{
+    var saved = localStorage.getItem('guide-theme');
+    if(saved) setTheme(saved); else setTheme('dark');
+  }catch(e){ setTheme('dark'); }
+
+  function mk(tag, cls, text){
+    var n = document.createElement(tag);
+    if(cls) n.className = cls;
+    if(text !== undefined) n.textContent = text;
+    return n;
+  }
+  function plural(n, f){
+    var a = Math.abs(n) % 100, b = a % 10;
+    if(a > 10 && a < 20) return f[2];
+    if(b > 1 && b < 5) return f[1];
+    if(b === 1) return f[0];
+    return f[2];
+  }
+
+  // ================= professions (module 01) =================
+  var PROFS = [
+    {
+      id:'monter', cat:'field',
+      title:'Электромонтёр оперативного персонала',
+      sub:'Подстанция / РУ',
+      desc:'Обходы и осмотры оборудования, оперативные переключения по бланкам, допуск бригад и ликвидация технологических нарушений.',
+      group:'группа II–III (до V)', sched:'сменный график',
+      fieldPct:85, stressPct:75,
+      sal:{start:'60–95k ₽', exp:'120–200k ₽', north:'160–270k ₽'},
+      duties:[
+        'Регулярный обход ОРУ и ЗРУ: контроль уровня масла, нагрева контактов, показаний приборов',
+        'Выполнение оперативных переключений по бланкам переключений под контролем диспетчера',
+        'Подготовка рабочего места: отключение, проверка отсутствия напряжения, наложение ПЗ и допуск бригад',
+        'Первичные действия при срабатывании защит и нештатных ситуациях на подстанции'
+      ],
+      career:'Электромонтёр 3–4 разряда → Старший электромонтёр (5–6 разряд) → Диспетчер сети / Мастер участка',
+      tools:['Бланки переключений','Наряд-допуск','Указатель напряжения','Тепловизор','ПТЭЭП и Приказ 903н'],
+      pros:'Идеальный старт в энергетике: своими глазами и руками узнаёшь, как реально устроена подстанция.',
+      cons:'Ночные смены, работа на открытом воздухе в любую погоду и высокая цена ошибки при переключениях.'
+    },
+    {
+      id:'rza', cat:'eng',
+      title:'Инженер РЗА',
+      sub:'Релейная защита и автоматика',
+      desc:'Наладка и обслуживание терминалов защиты, чтение принципиальных схем, работа со вторичными цепями и анализ аварийных осциллограмм.',
+      group:'группа III–IV', sched:'офис + выезды',
+      fieldPct:55, stressPct:70,
+      sal:{start:'90–130k ₽', exp:'180–300k ₽', north:'240–380k ₽'},
+      duties:[
+        'Проверка и параметрирование микропроцессорных терминалов защиты («ЭКРА», «Бреслер», «Механотроника»)',
+        'Прозвонка и проверка вторичных цепей, проверка трансформаторов тока (ТТ) и напряжения (ТН)',
+        'Задание уставок защит и комплексное опробование действия защит на выключатели',
+        'Разбор аварийных отключений по осциллограммам и журналам событий'
+      ],
+      career:'Инженер РЗА 3 категории → Ведущий инженер РЗА → Начальник службы РЗА / Главный специалист',
+      tools:['Испытательный комплекс РЕТОМ','ПО терминалов РЗА','Принципиальные схемы','Осциллограммы','Мультиметр'],
+      pros:'Инженерная «элита» объектов: дефицитная, интеллектуальная и высокооплачиваемая специальность.',
+      cons:'Ложная работа защиты может погасить целый район или завод — требуется предельная внимательность к мелочам.'
+    },
+    {
+      id:'proj', cat:'eng',
+      title:'Инженер-проектировщик',
+      sub:'Электроснабжение (ЭОМ / ЭС / ПС)',
+      desc:'Разработка проектной и рабочей документации, расчёты нагрузок, токов КЗ и уставок, выбор кабелей и оборудования, согласование проектов.',
+      group:'группа II–III', sched:'офис / гибрид',
+      fieldPct:15, stressPct:50,
+      sal:{start:'70–110k ₽', exp:'150–250k ₽', north:'180–290k ₽'},
+      duties:[
+        'Сбор исходных данных, расчёт электрических нагрузок, потерь напряжения и токов короткого замыкания',
+        'Разработка однолинейных схем, планов трасс кабельных линий и компоновки оборудования',
+        'Подбор силового оборудования, аппаратов защиты (АВ, УЗО, ОПН) и сечений кабелей',
+        'Составление спецификаций и защита проектных решений в экспертизе и у заказчика'
+      ],
+      career:'Инженер-проектировщик 3 кат. → Ведущий проектировщик → Главный специалист → ГИП (главный инженер проекта)',
+      tools:['nanoCAD Электро','КОМПАС-Электрик','ПУЭ и СП','Расчётные таблицы','Каталоги производителей'],
+      pros:'Стабильный график 5/2, комфортный офис, возможность удалённой работы и понятный рост до ГИПа.',
+      cons:'Много рутины с нормативами и правками по замечаниям заказчика или экспертизы в сжатые сроки.'
+    },
+    {
+      id:'disp', cat:'ops',
+      title:'Диспетчер электрических сетей',
+      sub:'Оперативно-диспетчерское управление',
+      desc:'Управление режимами сети в реальном времени, руководство переключениями, координация оперативных бригад и ликвидация аварий.',
+      group:'группа IV–V', sched:'сменный график',
+      fieldPct:10, stressPct:95,
+      sal:{start:'100–140k ₽', exp:'200–300k ₽', north:'250–380k ₽'},
+      duties:[
+        'Непрерывный мониторинг параметров сети (напряжение, загрузка линий и трансформаторов) через SCADA',
+        'Отдача оперативных команд и контроль переключений на подстанциях и линиях',
+        'Согласование и разрешение вывода оборудования в ремонт по заявкам',
+        'Руководство локализацией и ликвидацией технологических нарушений и аварий в энергосистеме'
+      ],
+      career:'Диспетчер РЭС / ПЭС → Старший диспетчер → Диспетчер ЦУС / РДУ → Начальник ОДС / Главный инженер',
+      tools:['SCADA / ОИК','Мнемосхема сети','Оперативный журнал','Бланки переключений','Запись переговоров'],
+      pros:'Высокий статус, глубокое понимание работы всей энергосистемы и достойная оплата труда.',
+      cons:'Пиковая психологическая нагрузка во время гроз, гололёда и аварий; все переговоры записываются под протокол.'
+    },
+    {
+      id:'pnr', cat:'eng',
+      title:'Инженер по наладке (ПНР)',
+      sub:'Пусконаладочные работы и испытания',
+      desc:'Комплексные испытания и проверка нового или реконструированного оборудования перед вводом объекта в работу, выдача протоколов.',
+      group:'группа III–IV', sched:'командировки',
+      fieldPct:75, stressPct:65,
+      sal:{start:'90–140k ₽', exp:'180–280k ₽', north:'250–400k ₽'},
+      duties:[
+        'Измерение сопротивления изоляции, параметров заземляющих устройств и петли «фаза-нуль»',
+        'Высоковольтные испытания кабелей и оборудования повышенным напряжением',
+        'Прогрузка автоматических выключателей, проверка фазировки и трансформаторов',
+        'Поиск скрытых дефектов монтажа и оформление технических отчётов и протоколов электролаборатории'
+      ],
+      career:'Инженер-наладчик → Ведущий инженер ПНР → Начальник электротехнической лаборатории (ЭТЛ) / Руководитель ПНР',
+      tools:['Мегаомметр','Измеритель заземления','АИД (испытательный аппарат)','Нагрузочный трансформатор','Протоколы ЭТЛ'],
+      pros:'Огромный практический опыт за короткое время: видишь десятки разных объектов и самое новое оборудование.',
+      cons:'Частые командировки и авралы перед самой сдачей объекта заказчику.'
+    },
+    {
+      id:'ot', cat:'ops',
+      title:'Специалист по электробезопасности / ОТ',
+      sub:'Охрана труда и технадзор',
+      desc:'Контроль соблюдения правил охраны труда (903н), организация обучения и проверки знаний персонала, аудит безопасности на объектах.',
+      group:'группа IV–V (с правом инспектирования)', sched:'офис + выезды',
+      fieldPct:40, stressPct:60,
+      sal:{start:'80–120k ₽', exp:'150–220k ₽', north:'200–300k ₽'},
+      duties:[
+        'Проведение вводных инструктажей и участие в работе комиссии по проверке знаний (группы I–V)',
+        'Контроль правильности оформления нарядов-допусков, наличия и сроков испытания СИЗ на участках',
+        'Выезды на объекты с проверками соблюдения ПОТ и остановка небезопасных работ',
+        'Взаимодействие с Ростехнадзором, разработка локальных инструкций и расследование инцидентов'
+      ],
+      career:'Специалист по ОТ → Ведущий специалист → Руководитель службы охраны труда и производственного контроля',
+      tools:['Приказ Минтруда № 903н','Журналы инструктажей','Реестр СИЗ','Акты проверок','Трудовой кодекс РФ'],
+      pros:'Стабильный график, прямой вклад в сохранение жизни и здоровья людей, востребованность в любой крупной компании.',
+      cons:'Большой объём бумажной работы и необходимость быть строгим с рабочим персоналом и мастерами.'
+    },
+    {
+      id:'master', cat:'ops',
+      title:'Мастер участка / производитель работ',
+      sub:'Управление электромонтажной или ремонтной бригадой',
+      desc:'Планирование работ на объекте, выдача и закрытие нарядов-допусков, руководство бригадой электромонтёров и контроль качества ремонта.',
+      group:'группа IV–V', sched:'объект 5/2',
+      fieldPct:70, stressPct:80,
+      sal:{start:'90–130k ₽', exp:'170–260k ₽', north:'230–350k ₽'},
+      duties:[
+        'Распределение сменных заданий между электромонтёрами, выдача нарядов-допусков и целевой инструктаж',
+        'Контроль полноты мер безопасности на рабочем месте перед началом и в процессе работ',
+        'Учёт материалов, инструмента, спецтехники и ведение технической документации участка',
+        'Сдача выполненных ремонтных или монтажных работ техническому надзору'
+      ],
+      career:'Электромонтёр → Мастер участка → Старший мастер → Начальник района сетей (РЭС) / Главный инженер',
+      tools:['Наряд-допуск','График ППР','Табели и сметы','Однолинейные схемы участка','СИЗ и инструмент'],
+      pros:'Прямая ступенька в руководители: учишься управлять людьми, техникой и ресурсами.',
+      cons:'Двойная ответственность — и за выполнение плана работ в срок, и за безопасность каждого человека в бригаде.'
+    },
+    {
+      id:'audit', cat:'eng',
+      title:'Энергоаудитор / инженер по энергоэффективности',
+      sub:'Инструментальное обследование и аналитика',
+      desc:'Обследование предприятий и сетей, поиск коммерческих и технических потерь электроэнергии, тепловизионный контроль и расчёт окупаемости.',
+      group:'группа III', sched:'разъездной + офис',
+      fieldPct:45, stressPct:40,
+      sal:{start:'70–100k ₽', exp:'130–200k ₽', north:'170–260k ₽'},
+      duties:[
+        'Проведение инструментальных замеров качества электроэнергии, гармоник и профилей мощности',
+        'Тепловизионное обследование электроустановок, силовых трансформаторов и контактных соединений',
+        'Расчёт балансов электроэнергии и выявление очагов сверхнормативных потерь',
+        'Разработка программ энергосбережения и технико-экономическое обоснование модернизации'
+      ],
+      career:'Инженер-энергоаудитор → Ведущий эксперт → Руководитель проектов по энергоэффективности / Главный энергетик',
+      tools:['Анализатор качества ПКЭ','Тепловизор','Токоизмерительные клещи','Таблицы и модели расчёта','АСКУЭ'],
+      pros:'Сочетает выезды с интересной аналитикой и современными измерительными приборами без ночных дежурств.',
+      cons:'Много работы с отчётами, цифрами и защитой экономической выгоды перед руководством заказчика.'
+    },
+    {
+      id:'asutp', cat:'eng',
+      title:'Инженер АСУ ТП и телемеханики',
+      sub:'Цифровые подстанции и автоматизация',
+      desc:'Настройка контроллеров, систем телемеханики, цифровых протоколов связи и верхнего уровня SCADA на современных энергообъектах.',
+      group:'группа III', sched:'офис + объекты',
+      fieldPct:40, stressPct:55,
+      sal:{start:'85–130k ₽', exp:'170–290k ₽', north:'230–360k ₽'},
+      duties:[
+        'Настройка промышленных контроллеров (ПЛК), шлюзов и оборудования телемеханики на подстанциях',
+        'Конфигурирование цифровых протоколов передачи данных (МЭК 60870-5-104, МЭК 61850, Modbus)',
+        'Разработка экранных форм (мнемосхем), баз сигналов и привязка телесигнализации и телеизмерений в SCADA',
+        'Диагностика каналов связи, серверов опроса и систем единого времени (GPS/ГЛОНАСС)'
+      ],
+      career:'Инженер АСУ ТП → Ведущий инженер по автоматизации → Архитектор систем АСУ ТП / Руководитель отдела',
+      tools:['SCADA-системы','Протоколы МЭК 104 / 61850','ПЛК и коммутаторы','Сетевые анализаторы','Схемы автоматизации'],
+      pros:'На стыке энергетики и IT: самая быстрорастущая сфера в связи с переходом к цифровым подстанциям.',
+      cons:'Нужно разбираться сразу в двух мирах — и в электротехнике, и в сетевых технологиях / программировании.'
+    }
+  ];
+
+  var PROF_KEY = 'guide-saved-profs';
+  var savedProfs = {};
+  try{ savedProfs = JSON.parse(localStorage.getItem(PROF_KEY) || '{}') || {}; }catch(e){ savedProfs = {}; }
+  function saveProfsStorage(){ try{ localStorage.setItem(PROF_KEY, JSON.stringify(savedProfs)); }catch(e){} }
+
+  var curProfFilter = 'all';
+  var curSalMode = 'start';
+  var SAL_LABELS = {start:'старт', exp:'с опытом 3+ года', north:'вахта / Север'};
+
+  function renderProfs(){
+    var grid = document.getElementById('profGrid');
+    var empty = document.getElementById('profEmpty');
+    if(!grid) return;
+    grid.textContent = '';
+
+    var savedCount = PROFS.filter(function(p){ return !!savedProfs[p.id]; }).length;
+    var savedChip = document.getElementById('profSavedChip');
+    if(savedChip) savedChip.textContent = '★ В закладках (' + savedCount + ')';
+
+    var list = PROFS.filter(function(p){
+      if(curProfFilter === 'all') return true;
+      if(curProfFilter === 'saved') return !!savedProfs[p.id];
+      return p.cat === curProfFilter;
+    });
+
+    empty.style.display = list.length ? 'none' : 'block';
+
+    list.forEach(function(p){
+      var isSaved = !!savedProfs[p.id];
+      var card = mk('div', 'card prof-card' + (isSaved ? ' saved' : ''));
+
+      var head = mk('div', 'prof-head');
+      var hLeft = mk('div', '');
+      hLeft.appendChild(mk('h3', '', p.title));
+      hLeft.appendChild(mk('div', 'sub', p.sub));
+      head.appendChild(hLeft);
+
+      var star = mk('button', 'prof-save' + (isSaved ? ' on' : ''), isSaved ? '★' : '☆');
+      star.type = 'button';
+      star.title = isSaved ? 'Убрать из закладок' : 'Сохранить в закладки';
+      star.setAttribute('aria-label', star.title);
+      star.addEventListener('click', function(){
+        if(savedProfs[p.id]) delete savedProfs[p.id]; else savedProfs[p.id] = true;
+        saveProfsStorage();
+        renderProfs();
+      });
+      head.appendChild(star);
+      card.appendChild(head);
+
+      card.appendChild(mk('p', '', p.desc));
+
+      var tags = mk('div', 'prof-tags');
+      tags.appendChild(mk('span', 'tag group', p.group));
+      tags.appendChild(mk('span', 'tag', p.sched));
+      card.appendChild(tags);
+
+      var meters = mk('div', 'prof-meters');
+      var m1 = mk('div', '');
+      var m1Lbl = mk('div', 'meter-lbl');
+      m1Lbl.appendChild(mk('span', '', 'Поле / объект'));
+      m1Lbl.appendChild(mk('span', '', p.fieldPct + '%'));
+      var m1Bar = mk('div', 'meter-bar');
+      var m1Fill = mk('i', ''); m1Fill.style.width = p.fieldPct + '%';
+      m1Bar.appendChild(m1Fill); m1.appendChild(m1Lbl); m1.appendChild(m1Bar);
+
+      var m2 = mk('div', '');
+      var m2Lbl = mk('div', 'meter-lbl');
+      m2Lbl.appendChild(mk('span', '', 'Нагрузка / стресс'));
+      m2Lbl.appendChild(mk('span', '', p.stressPct + '%'));
+      var m2Bar = mk('div', 'meter-bar warn');
+      var m2Fill = mk('i', ''); m2Fill.style.width = p.stressPct + '%';
+      m2Bar.appendChild(m2Fill); m2.appendChild(m2Lbl); m2.appendChild(m2Bar);
+
+      meters.appendChild(m1); meters.appendChild(m2);
+      card.appendChild(meters);
+
+      var sal = mk('div', 'salary');
+      sal.appendChild(mk('span', '', SAL_LABELS[curSalMode]));
+      sal.appendChild(mk('b', '', p.sal[curSalMode]));
+      card.appendChild(sal);
+
+      var moreBtn = mk('button', 'prof-more', 'Разбор профессии →');
+      moreBtn.type = 'button';
+      moreBtn.addEventListener('click', function(){ openProfModal(p); });
+      card.appendChild(moreBtn);
+
+      grid.appendChild(card);
+    });
+  }
+
+  var pmBackdrop = document.getElementById('profModalBackdrop');
+  function openProfModal(p){
+    document.getElementById('pmSub').textContent = p.sub;
+    document.getElementById('pmTitle').textContent = p.title;
+    var tags = document.getElementById('pmTags'); tags.textContent = '';
+    tags.appendChild(mk('span', 'tag group', p.group));
+    tags.appendChild(mk('span', 'tag', p.sched));
+    tags.appendChild(mk('span', 'tag', 'Объект: ' + p.fieldPct + '% / Офис: ' + (100 - p.fieldPct) + '%'));
+
+    document.getElementById('pmSalStart').textContent = p.sal.start;
+    document.getElementById('pmSalExp').textContent = p.sal.exp;
+    document.getElementById('pmSalNorth').textContent = p.sal.north;
+
+    var ul = document.getElementById('pmDuties'); ul.textContent = '';
+    p.duties.forEach(function(d){ ul.appendChild(mk('li', '', d)); });
+
+    document.getElementById('pmCareer').textContent = p.career;
+
+    var tools = document.getElementById('pmTools'); tools.textContent = '';
+    p.tools.forEach(function(t){ tools.appendChild(mk('span', 'tag', t)); });
+
+    document.getElementById('pmPros').textContent = p.pros;
+    document.getElementById('pmCons').textContent = p.cons;
+
+    pmBackdrop.classList.add('open');
+  }
+  function closeProfModal(){ pmBackdrop.classList.remove('open'); }
+  document.getElementById('pmClose').addEventListener('click', closeProfModal);
+  pmBackdrop.addEventListener('click', function(e){ if(e.target === pmBackdrop) closeProfModal(); });
+  document.addEventListener('keydown', function(e){ if(e.key === 'Escape' && pmBackdrop.classList.contains('open')) closeProfModal(); });
+
+  Array.prototype.forEach.call(document.querySelectorAll('#profFilters .chip'), function(b){
+    b.addEventListener('click', function(){
+      curProfFilter = b.dataset.pf;
+      Array.prototype.forEach.call(document.querySelectorAll('#profFilters .chip'), function(c){
+        c.classList.toggle('on', c.dataset.pf === curProfFilter);
+      });
+      renderProfs();
+    });
+  });
+
+  Array.prototype.forEach.call(document.querySelectorAll('.sal-switch button'), function(b){
+    b.addEventListener('click', function(){
+      curSalMode = b.dataset.sal;
+      Array.prototype.forEach.call(document.querySelectorAll('.sal-switch button'), function(c){
+        c.classList.toggle('on', c.dataset.sal === curSalMode);
+      });
+      renderProfs();
+    });
+  });
+
+  renderProfs();
+
+  // ================= planner =================
+  var PLAN = [
+    {id:'ph1', title:'За 1–2 месяца до практики', items:[
+      {id:'p1', t:'Оформить группу электробезопасности I (вводный инструктаж на предприятии проходит уже на месте)'},
+      {id:'p2', t:'Пройти медкомиссию / получить медсправку для допуска к работе в электроустановках'},
+      {id:'p3', t:'Изучить структуру предприятия: генерация / сети / сбыт — куда именно распределяют практикантов'},
+      {id:'p4', t:'Освежить базу: закон Ома, схемы соединений, чтение однолинейных схем'}
+    ]},
+    {id:'ph2', title:'За 1–2 недели до выхода', items:[
+      {id:'p5', t:'Собрать спецодежду и СИЗ по требованиям предприятия (см. Модуль 04 и 06)'},
+      {id:'p6', t:'Уточнить пропускной режим объекта и список документов при себе'},
+      {id:'p7', t:'Завести рабочий блокнот: термины, сокращения, схемы — по Модулю 05'},
+      {id:'p8', t:'Прочитать вводные разделы ПТЭЭП и правил по охране труда (Модуль 03)'}
+    ]},
+    {id:'ph3', title:'Первая неделя на объекте', items:[
+      {id:'p9', t:'Пройти вводный и первичный инструктажи на рабочем месте, расписаться в журналах'},
+      {id:'p10', t:'Познакомиться с руководителем практики и порядком получения нарядов-допусков'},
+      {id:'p11', t:'Изучить план эвакуации, расположение средств пожаротушения и аптечки'},
+      {id:'p12', t:'Уточнить, к кому обращаться при недомогании или замеченном нарушении безопасности'}
+    ]}
+  ];
+  var PL_KEY = 'guide-planner-v2';
+
+  function plLoad(){
+    var s = null;
+    try{ s = JSON.parse(localStorage.getItem(PL_KEY) || 'null'); }catch(e){}
+    if(!s || typeof s !== 'object'){
+      s = {done:{}};
+      try{
+        var old = JSON.parse(localStorage.getItem('guide-planner') || '{}');
+        if(old && typeof old === 'object') s.done = old;
+      }catch(e){}
+    }
+    s.done = s.done || {};
+    s.custom = Array.isArray(s.custom) ? s.custom : [];
+    s.collapsed = s.collapsed || {};
+    s.filter = s.filter || 'all';
+    s.date = s.date || '';
+    return s;
+  }
+  var pl = plLoad();
+  function plSave(){ try{ localStorage.setItem(PL_KEY, JSON.stringify(pl)); }catch(e){} }
+
+  function plPhases(){
+    var ph = PLAN.slice();
+    if(pl.custom.length){
+      ph.push({id:'ph-my', title:'Мои пункты', items: pl.custom.map(function(c){ return {id:c.id, t:c.t, custom:true}; })});
+    }
+    return ph;
+  }
+  function plDays(){
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(pl.date || '');
+    if(!m) return null;
+    var target = new Date(+m[1], +m[2]-1, +m[3]);
+    var now = new Date();
+    var today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    return Math.round((target - today) / 86400000);
+  }
+  function plCurrent(days){
+    if(days === null) return null;
+    if(days > 14) return 'ph1';
+    if(days > 0) return 'ph2';
+    if(days > -7) return 'ph3';
+    return null;
+  }
+
+  function plRender(){
+    var phases = plPhases();
+    var total = 0, done = 0;
+    phases.forEach(function(p){ p.items.forEach(function(i){ total++; if(pl.done[i.id]) done++; }); });
+    var pct = total ? Math.round(done / total * 100) : 0;
+    document.getElementById('planBar').style.width = pct + '%';
+    document.getElementById('planPct').textContent = pct + '%';
+    document.getElementById('planLabel').textContent = done + ' из ' + total + ' выполнено';
+    document.getElementById('planDone').style.display = (total && done === total) ? 'block' : 'none';
+
+    // date / countdown
+    var dateInput = document.getElementById('planDate');
+    if(dateInput.value !== pl.date) dateInput.value = pl.date;
+    var days = plDays(), cur = plCurrent(days);
+    var cEl = document.getElementById('planCount'), sEl = document.getElementById('planCountSub');
+    if(days === null){
+      cEl.textContent = 'Укажи дату — покажу, сколько осталось и какая фаза сейчас актуальна';
+      sEl.textContent = '';
+    }else{
+      if(days > 1) cEl.textContent = 'До практики ' + days + ' ' + plural(days, ['день','дня','дней']);
+      else if(days === 1) cEl.textContent = 'Практика начинается завтра';
+      else if(days === 0) cEl.textContent = 'Практика начинается сегодня';
+      else if(days > -30) cEl.textContent = 'Практика идёт: ' + (1 - days) + '-й день';
+      else cEl.textContent = 'Практика уже началась';
+      var curPhase = PLAN.filter(function(p){ return p.id === cur; })[0];
+      sEl.textContent = curPhase ? 'Сейчас актуально: «' + curPhase.title + '»' : '';
+    }
+
+    // filter chips
+    Array.prototype.forEach.call(document.querySelectorAll('#planFilters .chip'), function(c){
+      c.classList.toggle('on', c.dataset.f === pl.filter);
+    });
+
+    // phases
+    var box = document.getElementById('planPhases');
+    box.textContent = '';
+    phases.forEach(function(p){
+      var pd = p.items.filter(function(i){ return pl.done[i.id]; }).length;
+      var vis = p.items.filter(function(i){
+        var d = !!pl.done[i.id];
+        return pl.filter === 'all' || (pl.filter === 'done' ? d : !d);
+      });
+      if(!vis.length) return;
+      var collapsed = !!pl.collapsed[p.id];
+
+      var wrap = mk('div', 'pl-phase' + (collapsed ? ' collapsed' : '') + (p.id === cur ? ' now' : ''));
+      var head = mk('div', 'phase-head');
+      var tg = mk('button', 'phase-toggle');
+      tg.type = 'button';
+      tg.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+      tg.appendChild(mk('span', 'chev', '▸'));
+      tg.appendChild(mk('span', 'phase-title', p.title));
+      if(p.id === cur) tg.appendChild(mk('span', 'now-badge', 'сейчас'));
+      tg.addEventListener('click', function(){ pl.collapsed[p.id] = !collapsed; plSave(); plRender(); });
+      head.appendChild(tg);
+      head.appendChild(mk('span', 'phase-count', pd + '/' + p.items.length));
+      var all = mk('button', 'mini', pd === p.items.length ? 'снять все' : 'отметить все');
+      all.type = 'button';
+      all.addEventListener('click', function(){
+        var allDone = pd === p.items.length;
+        p.items.forEach(function(i){ if(allDone) delete pl.done[i.id]; else pl.done[i.id] = true; });
+        plSave(); plRender();
+      });
+      head.appendChild(all);
+      wrap.appendChild(head);
+
+      var body = mk('div', 'phase-body');
+      vis.forEach(function(i){
+        var isDone = !!pl.done[i.id];
+        var row = mk('div', 'check-item' + (isDone ? ' done' : ''));
+        var lab = mk('label', 'ci-main');
+        var cb = document.createElement('input');
+        cb.type = 'checkbox';
+        cb.checked = isDone;
+        cb.addEventListener('change', function(){
+          if(cb.checked) pl.done[i.id] = true; else delete pl.done[i.id];
+          plSave(); plRender();
+        });
+        lab.appendChild(cb);
+        lab.appendChild(mk('span', '', i.t));
+        row.appendChild(lab);
+        if(i.custom){
+          var del = mk('button', 'del', '×');
+          del.type = 'button';
+          del.setAttribute('aria-label', 'Удалить пункт');
+          del.addEventListener('click', function(){
+            pl.custom = pl.custom.filter(function(c){ return c.id !== i.id; });
+            delete pl.done[i.id];
+            plSave(); plRender();
+          });
+          row.appendChild(del);
+        }
+        body.appendChild(row);
+      });
+      wrap.appendChild(body);
+      box.appendChild(wrap);
+    });
+  }
+
+  document.getElementById('planDate').addEventListener('change', function(e){ pl.date = e.target.value; plSave(); plRender(); });
+  document.getElementById('planDateClear').addEventListener('click', function(){ pl.date = ''; plSave(); plRender(); });
+  Array.prototype.forEach.call(document.querySelectorAll('#planFilters .chip'), function(c){
+    c.addEventListener('click', function(){ pl.filter = c.dataset.f; plSave(); plRender(); });
+  });
+  function plAdd(){
+    var inp = document.getElementById('planNew');
+    var t = inp.value.trim().slice(0, 140);
+    if(!t) return;
+    pl.custom.push({id:'c' + Date.now(), t:t});
+    delete pl.collapsed['ph-my'];
+    if(pl.filter === 'done') pl.filter = 'all';
+    inp.value = '';
+    plSave(); plRender();
+    inp.focus();
+  }
+  document.getElementById('planAddBtn').addEventListener('click', plAdd);
+  document.getElementById('planNew').addEventListener('keydown', function(e){ if(e.key === 'Enter'){ e.preventDefault(); plAdd(); } });
+
+  var plResetBtn = document.getElementById('planReset'), plResetTimer = null;
+  plResetBtn.addEventListener('click', function(){
+    if(plResetBtn.dataset.armed === '1'){
+      pl.done = {}; pl.custom = []; pl.collapsed = {}; pl.filter = 'all';
+      plSave(); plRender();
+      plResetBtn.dataset.armed = '0';
+      plResetBtn.textContent = 'Сбросить чек-лист';
+      clearTimeout(plResetTimer);
+    }else{
+      plResetBtn.dataset.armed = '1';
+      plResetBtn.textContent = 'Точно сбросить? Нажми ещё раз';
+      plResetTimer = setTimeout(function(){
+        plResetBtn.dataset.armed = '0';
+        plResetBtn.textContent = 'Сбросить чек-лист';
+      }, 4000);
+    }
+  });
+  plRender();
+
+  // ================= glossary (upgraded module 05) =================
+  var CATS = [
+    {id:'all', n:'Все'},
+    {id:'net', n:'Сети и подстанции'},
+    {id:'prot', n:'РЗА, автоматика и замеры'},
+    {id:'doc', n:'Документы и роли'},
+    {id:'safe', n:'Безопасность и СИЗ'},
+    {id:'slang', n:'Язык объекта (сленг)'}
+  ];
+  var CAT_NAME = {}; CATS.forEach(function(c){ CAT_NAME[c.id] = c.n; });
+
+  var BASE_TERMS = [
+    // --- СЕТИ И ПОДСТАНЦИИ ---
+    {id:'tp', c:'net', t:'ТП', full:'Трансформаторная подстанция', d:'Электроустановка, в которой напряжение понижается (например, с 10 кВ до 0,4 кВ) или повышается для дальнейшей передачи потребителям.', ex:'«Едем на осмотр ТП-10/0,4 кВ в жилом микрорайоне»'},
+    {id:'gpp', c:'net', t:'ГПП', full:'Главная понизительная подстанция', d:'Крупная узловая подстанция (обычно 110/10 кВ или 110/35/6 кВ), питающая промышленное предприятие или целый городской район.', ex:'«Предприятие запитано по двум независимым вводам от ГПП»'},
+    {id:'ktp', c:'net', t:'КТП / БКТП', full:'Комплектная (блочная) трансформаторная подстанция', d:'Подстанция полной заводской готовности в металлическом или бетонном корпусе.', ex:'«На стройплощадке смонтировали киосковую КТП-630 кВА»'},
+    {id:'ru', c:'net', t:'РУ', full:'Распределительное устройство', d:'Совокупность сборных шин, ячеек и коммутационных аппаратов для приёма и распределения электроэнергии одного класса напряжения.', ex:'«В РУ-10 кВ установлено 14 ячеек»'},
+    {id:'oru', c:'net', t:'ОРУ / ЗРУ', full:'Открытое / Закрытое распределительное устройство', d:'ОРУ размещается на открытой площадке подстанции (обычно 35–500 кВ), ЗРУ — внутри капитального здания или модуля.', ex:'«Обход оборудования ОРУ-110 кВ во время грозы без необходимости запрещён»'},
+    {id:'kru', c:'net', t:'КРУ / КРУН', full:'Комплектное распределительное устройство (наружной установки)', d:'Металлические шкафы (ячейки) с выкатными элементами (тележками), в которых размещены выключатели, ТТ и терминалы РЗА.', ex:'«Выкатить тележку силового выключателя в ячейке № 5 КРУ-10 кВ»'},
+    {id:'kso', c:'net', t:'КСО', full:'Камера сборная одностороннего обслуживания', d:'Разновидность ячеек ЗРУ 6–10 кВ со стационарными аппаратами, обслуживаемая только с фасада.', ex:'«В старом РП стоят камеры КСО-366 с автогазовыми выключателями нагрузки»'},
+    {id:'rp', c:'net', t:'РП', full:'Распределительный пункт', d:'Узел сети 6–10 кВ, который принимает электроэнергию от подстанции и распределяет её по нескольким ТП без изменения напряжения.', ex:'«Кабельная линия уходит с РП-10 кВ на три городские ТП»'},
+    {id:'vru', c:'net', t:'ВРУ / ГРЩ', full:'Вводно-распределительное устройство / Главный распределительный щит', d:'Низковольтный щит (0,4 кВ) на вводе в здание или цех, откуда питаются групповые щиты и потребители.', ex:'«Сработал вводной автомат в ГРЩ производственного корпуса»'},
+    {id:'shch', c:'net', t:'ЩУ / ЩО / ЩСН', full:'Щит управления / освещения / собственных нужд', d:'Специализированные распределительные шкафы на объекте для питания оперативных цепей, освещения или вспомогательных систем.', ex:'«Проверить уровень напряжения на шинах ЩСН подстанции»'},
+    {id:'tsn', c:'net', t:'ТСН', full:'Трансформатор собственных нужд', d:'Небольшой трансформатор на подстанции, питающий её собственные системы: обогрев ячеек, освещение, зарядные устройства АКБ и цепи РЗА.', ex:'«ТСН-1 выведен в текущий ремонт, собственные нужды переведены на резерв»'},
+    {id:'ssh', c:'net', t:'СШ (I СШ, II СШ)', full:'Секция шин', d:'Участок сборных шин РУ, отделённый от другой секции секционным выключателем или разъединителем для повышения надёжности.', ex:'«Потребители первой категории получают питание от I и II СШ через АВР»'},
+    {id:'lep', c:'net', t:'ЛЭП (ВЛ / КЛ)', full:'Линия электропередачи (воздушная / кабельная)', d:'Линия для передачи электроэнергии на расстояние: ВЛ идёт по опорам по воздуху, КЛ проложена в земле, лотках или кабельных сооружениях.', ex:'«На ВЛ-10 кВ обнаружен обрыв провода в пролёте опор № 12–13»'},
+    {id:'sip', c:'net', t:'СИП', full:'Самонесущий изолированный провод', d:'Жгут изолированных скрученных алюминиевых жил для воздушных линий 0,4 кВ и 6–20 кВ; гораздо безопаснее старых голых проводов.', ex:'«В посёлке старый голый провод АС заменили на СИП-4»'},
+    {id:'vv', c:'net', t:'Силовой выключатель (ВВ / ЭВ / МВ)', full:'Вакуумный / элегазовый / масляный выключатель', d:'Главный коммутационный аппарат, способный включать и отключать не только рабочий ток нагрузки, но и сверхбольшие токи КЗ.', ex:'«Вакуумный выключатель отключил линию по команде от терминала защиты»'},
+    {id:'razed', c:'net', t:'Разъединитель (РЛНД, РДЗ)', full:'Коммутационный аппарат без дугогасительной камеры', d:'Создаёт видимый разрыв цепи для безопасной работы бригады. Переключать его под током нагрузки категорически нельзя — возникнет открытая дуга!', ex:'«Сначала отключаем выключатель, и только потом — шинный и линейный разъединители»'},
+    {id:'vn', c:'net', t:'ВН', full:'Выключатель нагрузки', d:'Промежуточный аппарат между разъединителем и силовым выключателем: может отключать номинальный рабочий ток, но не ток КЗ (работает в паре с предохранителем).', ex:'«На стороне 10 кВ тупиковой ТП установлен выключатель нагрузки с плавкими вставками»'},
+
+    // --- РЗА, АВТОМАТИКА И ЗАМЕРЫ ---
+    {id:'rza', c:'prot', t:'РЗА', full:'Релейная защита и автоматика', d:'Комплекс устройств, непрерывно контролирующих состояние сети и за доли секунды отключающих повреждённый участок при КЗ.', ex:'«Служба РЗА проверяет срабатывание защит на отключение вводного выключателя»'},
+    {id:'mtz', c:'prot', t:'МТЗ и ТО', full:'Максимальная токовая защита и Токовая отсечка', d:'Самые распространённые ступени токовой защиты: ТО срабатывает мгновенно при больших токах близкого КЗ, а МТЗ — с выдержкой времени.', ex:'«Линия отключилась первой ступенью — сработала токовая отсечка без выдержки времени»'},
+    {id:'dzt', c:'prot', t:'ДЗТ / ДЗШ', full:'Дифференциальная защита трансформатора / шин', d:'Быстродействующая защита, сравнивающая токи на входе и выходе защищаемой зоны; срабатывает мгновенно при КЗ внутри трансформатора или на шинах.', ex:'«При включении трансформатора под напряжение всегда вводится ДЗТ»'},
+    {id:'gz', c:'prot', t:'ГЗ (газовая защита)', full:'Газовая защита масляного трансформатора (реле Бухгольца)', d:'Реагирует на выделение газов и бросок потока масла при внутренних повреждениях масляного трансформатора (работает на сигнал или отключение).', ex:'«Пришёл предупредительный сигнал от газового реле трансформатора Т-1»'},
+    {id:'apv', c:'prot', t:'АПВ', full:'Автоматическое повторное включение', d:'Автоматика, которая снова включает отключившуюся ВЛ через долю секунды или несколько секунд (так как на воздушных линиях большинство КЗ — самоустраняющиеся, например от ветки или птицы).', ex:'«Отключение ВЛ-35 кВ с успешным АПВ — потребители даже не заметили погашения»'},
+    {id:'avr', c:'prot', t:'АВР', full:'Автоматический ввод резерва', d:'Устройство, автоматически переключающее питание потребителей на резервный ввод при пропадании напряжения на основном вводе.', ex:'«Проверили работу схемы АВР-0,4 кВ с отключением рабочего ввода»'},
+    {id:'achr', c:'prot', t:'АЧР', full:'Автоматическая частотная разгрузка', d:'Системная противоаварийная автоматика, отключающая часть менее ответственных линий при опасном падении частоты в энергосистеме (ниже 50 Гц).', ex:'«Уставки АЧР задаются Системным оператором (РДУ)»'},
+    {id:'urov', c:'prot', t:'УРОВ', full:'Устройство резервирования отказа выключателя', d:'Если при КЗ защита подала команду на отключение выключателя, а он «залип» и не отключился, УРОВ с выдержкой времени гасит все смежные выключатели секции.', ex:'«Отказ выключателя фидера привёл к работе УРОВ и погашению всей секции шин»'},
+    {id:'ttn', c:'prot', t:'ТТ и ТН', full:'Трансформатор тока и Трансформатор напряжения', d:'Измерительные трансформаторы, понижающие первичные киловольты и сотни ампер до безопасных стандартных величин (обычно 100 В и 1 А или 5 А) для приборов учёта и РЗА.', ex:'«Вторичную обмотку ТТ под нагрузкой размыкать нельзя — на ней возникнет опасное высокое напряжение!»'},
+    {id:'opn', c:'prot', t:'ОПН / РВО', full:'Ограничитель перенапряжений нелинейный / Разрядник', d:'Защищает изоляцию подстанции и линий от грозовых (молния) и коммутационных импульсов высокого напряжения, сбрасывая импульс в землю.', ex:'«На подходе ВЛ к подстанции в каждой фазе установлены ОПН»'},
+    {id:'av', c:'prot', t:'АВ (автомат)', full:'Автоматический выключатель 0,4 кВ', d:'Аппарат с тепловым (от перегрузки) и электромагнитным (от КЗ) расцепителями для защиты низковольтных линий.', ex:'«Автомат с характеристикой C25 держит номинальный ток 25 А»'},
+    {id:'kz', c:'prot', t:'КЗ и ОЗЗ', full:'Короткое замыкание и Однофазное замыкание на землю', d:'КЗ — аварийное соединение фаз между собой (междуфазное) или на землю в сети с глухозаземлённой нейтралью; ОЗЗ — замыкание одной фазы на землю в сети 6–35 кВ с изолированной нейтралью.', ex:'«В сети 10 кВ появилась "земля" (ОЗЗ) — ищем повреждённый фидер»'},
+    {id:'ustavka', c:'prot', t:'Уставка', full:'Параметр срабатывания защиты', d:'Конкретное расчётное значение тока, напряжения, сопротивления или времени выдержки, выставленное в реле или терминале.', ex:'«Сверить уставки в терминале с актуальной картой уставок»'},
+    {id:'scada', c:'prot', t:'SCADA / ТМ (ТС, ТИ, ТУ)', full:'Диспетчерское управление и Телемеханика', d:'Системы сбора данных и управления: ТС — телесигнализация (положение «вкл/откл»), ТИ — телеизмерения (ток, напряжение), ТУ — телеуправление (команда с пульта диспетчера).', ex:'«Диспетчер видит потерю ТС и ТИ с подстанции из-за обрыва канала связи»'},
+    {id:'askue', c:'prot', t:'АИИС КУЭ (АСКУЭ)', full:'Автоматизированная система коммерческого учёта электроэнергии', d:'Система умных счётчиков, УСПД и каналов связи, автоматически собирающая почасовые профили потребления для расчётов за электроэнергию.', ex:'«Опросить счётчики коммерческого учёта по системе АСКУЭ»'},
+    {id:'megger', c:'prot', t:'Мегаомметр', full:'Прибор для измерения сопротивления изоляции', d:'Подаёт повышенное постоянное напряжение (500 В, 1000 В или 2500 В) и измеряет сопротивление изоляции кабеля или обмоток в мегаомах (МОм).', ex:'«Перед подачей напряжения прокрутить кабель мегаомметром на 2500 В»'},
+    {id:'fazir', c:'prot', t:'Фазировка', full:'Проверка совпадения фаз (A, B, C)', d:'Обязательная проверка перед параллельным включением двух линий или трансформаторов после монтажа/ремонта, чтобы не устроить междуфазное КЗ.', ex:'«После ремонта кабельной муфты обязательно провести фазировку указателем напряжения с трубкой фазировки»'},
+
+    // --- ДОКУМЕНТЫ И РОЛИ ---
+    {id:'nd', c:'doc', t:'Наряд-допуск', full:'Письменное задание на безопасное производство работ', d:'Строгий бланк (по Приказу 903н), где указано: кому поручена работа, точное место, время, какие именно коммутационные аппараты отключить и где поставить ПЗ.', ex:'«Без оформленного наряда-допуска и целевого инструктажа к работе в РУ не приступать»'},
+    {id:'rasp', c:'doc', t:'Распоряжение', full:'Устное или письменное задание на работу с записью в журнале', d:'Упрощённая форма допуска (вместо наряда) для несложных, кратковременных или неотложных работ; действует не более одного рабочего дня.', ex:'«Мелкий ремонт освещения в ЗРУ выполняем по распоряжению с записью в оперативном журнале»'},
+    {id:'bp', c:'doc', t:'Бланк переключений', full:'Пошаговый чек-лист оперативных переключений', d:'Документ, в котором по пунктам расписана строгая очерёдность каждого действия с выключателями, разъединителями и заземляющими ножами.', ex:'«Одно лицо читает пункт бланка переключений вслух, второе — повторяет и выполняет»'},
+    {id:'opzh', c:'doc', t:'Оперативный журнал', full:'Главный бортовой журнал смены', d:'Документ, куда дежурный или диспетчер в хронологическом порядке записывает все переключения, допуски бригад, срабатывания защит и сдачу смены.', ex:'«Зафиксировать время вывода линии в ремонт и номер наряда в оперативном журнале»'},
+    {id:'odnolin', c:'doc', t:'Однолинейная схема', full:'Расчётная или оперативная схема электроснабжения в одну линию', d:'Три фазы (A, B, C) условно изображаются одной линией со всеми аппаратами, марками кабелей, номиналами трансформаторов и автоматов.', ex:'«Перед обходом изучи оперативную однолинейную схему подстанции на мнемощите»'},
+    {id:'pue', c:'doc', t:'ПУЭ и ПТЭЭП', full:'Правила устройства электроустановок / Правила технической эксплуатации', d:'Две «библии» энергетика: ПУЭ отвечает на вопрос «как спроектировать и смонтировать», а ПТЭЭП — «как правильно обслуживать и эксплуатировать».', ex:'«Сечение заземляющего проводника выбрано по главе 1.7 ПУЭ»'},
+    {id:'group', c:'doc', t:'Группа по ЭБ (I–V)', full:'Квалификационная группа по электробезопасности', d:'Уровень допуска по Приказу № 903н: I — неэлектротехнический персонал; II — стажёры и базовый допуск; III — самостоятельная работа до 1000 В; IV и V — руководство работами и высокое напряжение свыше 1000 В.', ex:'«Для единоличного осмотра электроустановки до 1000 В у оперативника должна быть группа не ниже III»'},
+    {id:'oper', c:'doc', t:'Оперативный персонал', full:'Дежурные электромонтёры и диспетчеры', d:'Персонал, находящийся на смене и имеющий право производить оперативные переключения, обходы и первичный допуск ремонтных бригад.', ex:'«Ключи от помещений ЗРУ находятся на учёте у оперативного персонала»'},
+    {id:'proizv', c:'doc', t:'Производитель работ и Допускающий', full:'Ответственные лица по наряду-допуску', d:'Допускающий (из оперативников) готовит рабочее место, проверяет отключение и допускает бригаду; Производитель работ неотлучно руководит самой бригадой на месте.', ex:'«Допускающий показал бригаде наложенные заземления и рукой коснулся отключённых шин»'},
+    {id:'ppr', c:'doc', t:'ППР', full:'Планово-предупредительный ремонт', d:'Заранее расписанный годовой/месячный график осмотров, чисток, протяжки контактов и испытаний оборудования, чтобы не ждать аварии.', ex:'«В июле выводим трансформатор Т-2 в текущий ремонт по графику ППР»'},
+
+    // --- БЕЗОПАСНОСТЬ И СИЗ ---
+    {id:'uzo', c:'safe', t:'УЗО / Дифавтомат (АВДТ)', full:'Устройство защитного отключения / Автомат дифференциального тока', d:'Отключает цепь при появлении тока утечки на землю (обычно 10 или 30 мА), спасая человека при случайном прикосновении к фазе. УЗО не защищает от КЗ, а дифавтомат совмещает в себе и УЗО, и обычный автомат.', ex:'«На все розеточные группы влажных помещений ставим УЗО с током утечки 10–30 мА»'},
+    {id:'siz', c:'safe', t:'Основные и доп. СИЗ', full:'Электрозащитные средства (основные и дополнительные)', d:'Основные СИЗ (изолирующие штанги, клещи, указатели напряжения, перчатки до 1000 В) выдерживают полное рабочее напряжение; дополнительные (боты, диэлектрические ковры, перчатки выше 1000 В) усиливают защиту.', ex:'«В установках выше 1000 В диэлектрические перчатки являются только дополнительным средством защиты к изолирующей штанге!»'},
+    {id:'pz', c:'safe', t:'ПЗ и ЗН', full:'Переносное заземление и Заземляющие ножи', d:'Накладываются на отключённые токоведущие части со всех сторон, откуда может быть подано напряжение. Если кто-то ошибочно подаст напряжение, оно сразу уйдёт в КЗ через ПЗ и выбьет защиту, сохранив жизнь бригаде.', ex:'«Правило жизни: сначала присоединяем струбцину ПЗ к контуру заземления, и только потом штангой накладываем зажимы на фазы!»'},
+    {id:'uk', c:'safe', t:'УВН / УНН', full:'Указатель высокого / низкого напряжения', d:'Прибор для проверки отсутствия напряжения перед наложением заземления. Перед самой проверкой исправность указателя обязательно проверяют на заведомо находящихся под напряжением частях или спецприбором.', ex:'«Проверить отсутствие напряжения пофазно выверенным указателем УВН-10»'},
+    {id:'shtanga', c:'safe', t:'Изолирующая штанга (ШО)', full:'Штанга оперативная изолирующая', d:'Длинная стеклопластиковая диэлектрическая штанга для безопасной установки ПЗ, замены высоковольтных предохранителей и управления разъединителями с земли.', ex:'«Накладывать переносное заземление в РУ-10 кВ разрешается только с применением изолирующей штанги и диэлектрических перчаток»'},
+    {id:'plakat', c:'safe', t:'Плакаты безопасности', full:'Запрещающие, предупреждающие, предписывающие и указательные плакаты', d:'Вывешиваются на приводах отключённых аппаратов («Не включать! Работают люди», «Не включать! Работа на линии»), на ограждениях («Стой! Напряжение») и на подготовленном рабочем месте («Работать здесь», «Заземлено»).', ex:'«На ключи управления выключателем повесить плакат "Не включать! Работают люди"»'},
+    {id:'shag', c:'safe', t:'Шаговое напряжение', full:'Разность потенциалов между двумя точками земли на ширине шага', d:'Возникает при падении провода под напряжением на землю или КЗ на корпус опоры (опасная зона — минимум 8 метров). Выходить из зоны нужно только «гусиным шагом», не отрывая ступни друг от друга!', ex:'«В зоне оборванного провода ВЛ-10 кВ выходить к машине только скользящим "гусиным шагом"»'},
+    {id:'naved', c:'safe', t:'Наведённое напряжение', full:'Электромагнитная и электростатическая наводка на отключённой линии', d:'Даже полностью отключённая с двух концов ВЛ может бить смертельным током, если рядом с ней в одном коридоре проходит другая действующая высоковольтная линия.', ex:'«Эта ВЛ-110 кВ находится под наведённым напряжением — работаем по особым правилам»'},
+    {id:'duga', c:'safe', t:'Электрическая дуга', full:'Мощный дуговой разряд при КЗ или ошибочной коммутации', d:'Температура в канале дуги достигает 5000–15000 °C, мгновенно испаряя медь и вызывая тяжелейшие ожоги и ослепление. От неё защищает термостойкий костюм (например, из ткани Номекс) и щиток с защитой от дуги.', ex:'«Все переключения в РУ производить в термостойком костюме и каске с опущенным защитным экраном лица»'},
+    {id:'tncs', c:'safe', t:'Системы TN-C / TN-S / TN-C-S / TT', full:'Системы заземления электроустановок до 1000 В', d:'Определяют, как соединены рабочий ноль (N) и защитное заземление (PE): в старой TN-C они объединены в один провод PEN, а в современных TN-S и TN-C-S разделены на рабочую нейтраль N и защитный проводник PE.', ex:'«Во ВРУ здания выполнено разделение PEN-проводника питающего кабеля на шины N и PE (система TN-C-S)»'},
+
+    // --- ЯЗЫК ОБЪЕКТА (СЛЕНГ) ---
+    {id:'sl_vtor', c:'slang', t:'«Первичка» и «Вторичка»', full:'Первичные (силовые) и Вторичные (контрольные) цепи', d:'Первичка — это толстые шины, силовые кабели, трансформаторы и выключатели, по которым идёт основная мощность. Вторичка — тонкие провода в шкафах РЗА, цепи управления, сигнализации и учёта.', ex:'«Силовую первичку в ячейке уже собрали, завтра релейщики придут расключать вторичку»'},
+    {id:'sl_pog', c:'slang', t:'«Погасить» / «Запитать»', full:'Отключить напряжение / Подать напряжение на объект', d:'Устойчивые выражения оперативного персонала: «погасить секцию/ТП» означает снять с неё напряжение, а «толчок напряжения / запитать» — подать питание.', ex:'«Диспетчер дал команду погасить вторую секцию шин для вывода в ремонт»'},
+    {id:'sl_zem', c:'slang', t:'«Сидит земля» / «Поймать землю»', full:'Устойчивое однофазное замыкание на землю (ОЗЗ)', d:'Когда в сети 6–35 кВ пробивает изоляцию одной фазы на землю, приборы контроля изоляции показывают перекос напряжений по фазам — оперативники говорят, что в сети «висит» или «сидит земля».', ex:'«На первой секции 6 кВ сидит глухая земля по фазе С — начинаем поочерёдный поиск фидера»'},
+    {id:'sl_zvon', c:'slang', t:'«Прозвонить» / «Мегернуть»', full:'Проверить целостность цепи / Измерить сопротивление изоляции мегаомметром', d:'Прозвонить — проверить мультиметром или пробником, нет ли обрыва жилы и куда приходит провод; мегернуть — испытать изоляцию повышенным напряжением от мегаомметра.', ex:'«Давай сначала прозвоним жилы контрольного кабеля по биркам, а силовой кабель мегернём»'},
+    {id:'sl_fider', c:'slang', t:'«Фидер» / «Отходящая»', full:'Питающая отходящая линия (кабельная или воздушная) из ячейки РУ', d:'Любая линия, уходящая от шин подстанции к конкретному потребителю или другой ТП, а также сама ячейка этой линии.', ex:'«Выбило третий фидер 10 кВ по МТЗ»'},
+    {id:'sl_telezh', c:'slang', t:'«Выкатить тележку в ремонтное»', full:'Перевести выкатной элемент КРУ из рабочего в контрольное/ремонтное положение', d:'В ячейках КРУ силовой выключатель стоит на выкатной тележке: когда её выкатывают в контрольное или ремонтное положение, втычные контакты размыкаются и образуется видимый разрыв.', ex:'«Тележка вводного выключателя выкачена в контрольное положение, шторки закрыты на замок»'},
+    {id:'sl_niz', c:'slang', t:'«Высокая» и «Низкая» сторона (ВН / НН)', full:'Сторона высшего напряжения (6–110 кВ) и сторона низшего напряжения (0,4 кВ)', d:'Быстрое разделение частей подстанции до и после силового трансформатора.', ex:'«По низкой стороне (0,4 кВ) автоматы отключили, теперь отключаем разъединитель по высокой (10 кВ)»'}
+  ];
+
+  var GL_KEY = 'guide-gloss';
+  var GL_CUSTOM_KEY = 'guide-gloss-custom';
+  var gKnown = {};
+  var gCustom = [];
+  try{ gKnown = JSON.parse(localStorage.getItem(GL_KEY) || '{}') || {}; }catch(e){ gKnown = {}; }
+  try{ gCustom = JSON.parse(localStorage.getItem(GL_CUSTOM_KEY) || '[]') || []; if(!Array.isArray(gCustom)) gCustom = []; }catch(e){ gCustom = []; }
+  function gSave(){ try{ localStorage.setItem(GL_KEY, JSON.stringify(gKnown)); }catch(e){} }
+  function gSaveCustom(){ try{ localStorage.setItem(GL_CUSTOM_KEY, JSON.stringify(gCustom)); }catch(e){} }
+
+  function allTerms(){
+    return BASE_TERMS.concat(gCustom);
+  }
+
+  var gCat = 'all', gStatus = 'all', gQuery = '', gMode = 'list'; // 'list' | 'cards' | 'quiz'
+
+  var gChips = document.getElementById('gChips');
+  function renderCatChips(){
+    gChips.textContent = '';
+    var terms = allTerms();
+    CATS.forEach(function(c){
+      var cnt = c.id === 'all' ? terms.length : terms.filter(function(t){ return t.c === c.id; }).length;
+      var b = mk('button', 'chip' + (c.id === gCat ? ' on' : ''), c.n + ' (' + cnt + ')');
+      b.type = 'button';
+      b.dataset.c = c.id;
+      b.addEventListener('click', function(){
+        gCat = c.id;
+        glRender();
+        if(gMode === 'cards') trNext();
+        if(gMode === 'quiz') gqNextQuestion();
+      });
+      gChips.appendChild(b);
+    });
+  }
+
+  Array.prototype.forEach.call(document.querySelectorAll('#gStatusSwitch button'), function(btn){
+    btn.addEventListener('click', function(){
+      gStatus = btn.dataset.gs;
+      Array.prototype.forEach.call(document.querySelectorAll('#gStatusSwitch button'), function(b){
+        b.classList.toggle('on', b.dataset.gs === gStatus);
+      });
+      glRender();
+    });
+  });
+
+  function glFiltered(){
+    var q = gQuery.trim().toLowerCase();
+    return allTerms().filter(function(t){
+      if(gCat !== 'all' && t.c !== gCat) return false;
+      var isK = !!gKnown[t.id];
+      if(gStatus === 'todo' && isK) return false;
+      if(gStatus === 'known' && !isK) return false;
+      if(!q) return true;
+      var hay = (t.t + ' ' + (t.full || '') + ' ' + t.d + ' ' + (t.ex || '')).toLowerCase();
+      return hay.indexOf(q) > -1;
+    });
+  }
+
+  function glRender(){
+    renderCatChips();
+    var terms = allTerms();
+    var list = glFiltered();
+    var known = terms.filter(function(t){ return gKnown[t.id]; }).length;
+    var pct = terms.length ? Math.round(known / terms.length * 100) : 0;
+    document.getElementById('gProgFill').style.width = pct + '%';
+    document.getElementById('gStat').textContent = 'Выучено ' + known + ' из ' + terms.length + ' (' + pct + '%) · показано ' + list.length;
+
+    var grid = document.getElementById('gGrid');
+    grid.textContent = '';
+    grid.style.display = (gMode === 'list') ? '' : 'none';
+    document.getElementById('gEmpty').style.display = (gMode === 'list' && !list.length) ? 'block' : 'none';
+
+    list.forEach(function(t){
+      var isK = !!gKnown[t.id];
+      var card = mk('div', 'term' + (isK ? ' known' : ''));
+      var head = mk('div', 'term-head');
+      var hLeft = mk('div', '');
+      hLeft.appendChild(mk('div', 't', t.t));
+      if(t.full) hLeft.appendChild(mk('div', 'full', t.full));
+      head.appendChild(hLeft);
+      head.appendChild(mk('span', 'cat', CAT_NAME[t.c] || 'Термин'));
+      card.appendChild(head);
+
+      card.appendChild(mk('p', '', t.d));
+      if(t.ex) card.appendChild(mk('div', 'ex', t.ex));
+
+      var foot = mk('div', 'term-foot');
+      var kb = mk('button', 'know', isK ? '✓ выучено' : 'отметить выученным');
+      kb.type = 'button';
+      kb.setAttribute('aria-pressed', isK ? 'true' : 'false');
+      kb.addEventListener('click', function(){
+        if(gKnown[t.id]) delete gKnown[t.id]; else gKnown[t.id] = true;
+        gSave(); glRender();
+      });
+      foot.appendChild(kb);
+
+      if(t.custom){
+        var del = mk('button', 'del-term', 'удалить');
+        del.type = 'button';
+        del.addEventListener('click', function(){
+          gCustom = gCustom.filter(function(x){ return x.id !== t.id; });
+          delete gKnown[t.id];
+          gSaveCustom(); gSave(); glRender();
+        });
+        foot.appendChild(del);
+      }
+      card.appendChild(foot);
+      grid.appendChild(card);
+    });
+  }
+
+  document.getElementById('gSearch').addEventListener('input', function(e){ gQuery = e.target.value; glRender(); });
+
+  // Custom term addition & reset
+  document.getElementById('gAddBtn').addEventListener('click', function(){
+    var tInp = document.getElementById('gNewTerm');
+    var cInp = document.getElementById('gNewCat');
+    var fInp = document.getElementById('gNewFull');
+    var dInp = document.getElementById('gNewDef');
+    var tVal = tInp.value.trim();
+    var dVal = dInp.value.trim();
+    if(!tVal || !dVal) return;
+    gCustom.push({
+      id: 'gt_' + Date.now(),
+      c: cInp.value || 'net',
+      t: tVal,
+      full: fInp.value.trim(),
+      d: dVal,
+      ex: 'Добавлено в личный словарь практики',
+      custom: true
+    });
+    tInp.value = ''; fInp.value = ''; dInp.value = '';
+    gSaveCustom(); glRender();
+  });
+
+  var gResetBtn = document.getElementById('gResetKnown');
+  gResetBtn.addEventListener('click', function(){
+    if(gResetBtn.dataset.armed === '1'){
+      gKnown = {}; gSave(); glRender();
+      gResetBtn.dataset.armed = '0';
+      gResetBtn.textContent = 'Сбросить отметки «выучено»';
+    }else{
+      gResetBtn.dataset.armed = '1';
+      gResetBtn.textContent = 'Нажми ещё раз для подтверждения';
+      setTimeout(function(){
+        gResetBtn.dataset.armed = '0';
+        gResetBtn.textContent = 'Сбросить отметки «выучено»';
+      }, 3500);
+    }
+  });
+
+  // Mode switching: list / cards / quiz
+  var trEl = document.getElementById('trainer');
+  var gqEl = document.getElementById('gQuiz');
+  var trainBtn = document.getElementById('gTrainBtn');
+  var quizBtn = document.getElementById('gQuizBtn');
+
+  function setGlossaryMode(mode){
+    gMode = (gMode === mode) ? 'list' : mode;
+    trEl.classList.toggle('on', gMode === 'cards');
+    gqEl.classList.toggle('on', gMode === 'quiz');
+    trainBtn.classList.toggle('active-mode', gMode === 'cards');
+    quizBtn.classList.toggle('active-mode', gMode === 'quiz');
+    trainBtn.textContent = (gMode === 'cards') ? '← К списку терминов' : 'Карточки';
+    quizBtn.textContent = (gMode === 'quiz') ? '← К списку терминов' : 'Блиц-тест';
+    glRender();
+    if(gMode === 'cards'){ trLast = null; trNext(); }
+    if(gMode === 'quiz'){ gqStreak = 0; gqNextQuestion(); }
+  }
+  trainBtn.addEventListener('click', function(){ setGlossaryMode('cards'); });
+  quizBtn.addEventListener('click', function(){ setGlossaryMode('quiz'); });
+
+  // Flashcard trainer
+  var trCur = null, trLast = null;
+  function trPool(){
+    return allTerms().filter(function(t){ return (gCat === 'all' || t.c === gCat) && !gKnown[t.id]; });
+  }
+  function trNext(){
+    var pool = trPool();
+    var left = pool.length;
+    document.getElementById('trMeta').textContent = 'Категория: ' + CAT_NAME[gCat] + ' · осталось невыученных: ' + left;
+    var showBtn = document.getElementById('trShow');
+    var knowBtn = document.getElementById('trKnow');
+    var againBtn = document.getElementById('trAgain');
+    var fullEl = document.getElementById('trFull');
+    var exEl = document.getElementById('trEx');
+    exEl.style.display = 'none';
+    fullEl.textContent = '';
+    if(!left){
+      trCur = null;
+      document.getElementById('trTerm').textContent = 'Всё выучено!';
+      document.getElementById('trDef').textContent = 'В этой категории не осталось невыученных терминов. Переключи категорию или сними отметки в списке.';
+      showBtn.hidden = true; knowBtn.hidden = true; againBtn.hidden = true;
+      return;
+    }
+    var cand = pool.filter(function(t){ return t.id !== trLast; });
+    if(!cand.length) cand = pool;
+    trCur = cand[Math.floor(Math.random() * cand.length)];
+    document.getElementById('trTerm').textContent = trCur.t;
+    document.getElementById('trDef').textContent = 'Вспомни расшифровку и смысл термина, затем нажми «Показать ответ».';
+    showBtn.hidden = false; knowBtn.hidden = true; againBtn.hidden = true;
+  }
+  document.getElementById('trShow').addEventListener('click', function(){
+    if(!trCur) return;
+    document.getElementById('trFull').textContent = trCur.full || '';
+    document.getElementById('trDef').textContent = trCur.d;
+    var exEl = document.getElementById('trEx');
+    if(trCur.ex){ exEl.textContent = trCur.ex; exEl.style.display = 'block'; }
+    document.getElementById('trShow').hidden = true;
+    document.getElementById('trKnow').hidden = false;
+    document.getElementById('trAgain').hidden = false;
+  });
+  document.getElementById('trKnow').addEventListener('click', function(){
+    if(!trCur) return;
+    gKnown[trCur.id] = true; gSave(); trLast = trCur.id; glRender(); trNext();
+  });
+  document.getElementById('trAgain').addEventListener('click', function(){
+    if(!trCur) return;
+    trLast = trCur.id; trNext();
+  });
+
+  // Blitz Quiz trainer
+  var gqStreak = 0, gqCur = null;
+  function gqNextQuestion(){
+    var terms = allTerms().filter(function(t){ return gCat === 'all' || t.c === gCat; });
+    if(terms.length < 4) terms = allTerms();
+    gqCur = terms[Math.floor(Math.random() * terms.length)];
+    var others = allTerms().filter(function(t){ return t.id !== gqCur.id; });
+    others.sort(function(){ return Math.random() - 0.5; });
+    var opts = [gqCur, others[0], others[1], others[2]].sort(function(){ return Math.random() - 0.5; });
+
+    document.getElementById('gqMeta').textContent = 'Категория: ' + CAT_NAME[gCat] + ' · Серия верных ответов: ' + gqStreak;
+    document.getElementById('gqQuestion').textContent = 'О каком термине или аппарате идёт речь: «' + gqCur.d + '»?';
+    document.getElementById('gqFeedback').textContent = '';
+    document.getElementById('gqNext').hidden = true;
+
+    var box = document.getElementById('gqOpts');
+    box.textContent = '';
+    opts.forEach(function(o){
+      var b = mk('button', 'gq-opt', o.t + (o.full ? ' (' + o.full + ')' : ''));
+      b.type = 'button';
+      b.addEventListener('click', function(){
+        Array.prototype.forEach.call(box.children, function(ch){ ch.disabled = true; });
+        if(o.id === gqCur.id){
+          b.classList.add('correct');
+          gqStreak++;
+          gKnown[gqCur.id] = true; gSave(); glRender();
+          document.getElementById('gqFeedback').textContent = '✓ Верно! Термин автоматически отмечен как выученный.';
+        }else{
+          b.classList.add('wrong');
+          gqStreak = 0;
+          Array.prototype.forEach.call(box.children, function(ch){
+            if(ch.textContent.indexOf(gqCur.t) === 0) ch.classList.add('correct');
+          });
+          document.getElementById('gqFeedback').textContent = '✗ Ошибка. Правильный ответ: ' + gqCur.t + (gqCur.full ? ' — ' + gqCur.full : '') + '.';
+        }
+        document.getElementById('gqMeta').textContent = 'Категория: ' + CAT_NAME[gCat] + ' · Серия верных ответов: ' + gqStreak;
+        document.getElementById('gqNext').hidden = false;
+      });
+      box.appendChild(b);
+    });
+  }
+  document.getElementById('gqNext').addEventListener('click', gqNextQuestion);
+
+  glRender();
+
+  // ================= v3: tabs =================
+  Array.prototype.forEach.call(document.querySelectorAll('.tabs'), function(box){
+    var btns = box.querySelectorAll('.tab');
+    Array.prototype.forEach.call(btns, function(b){
+      b.addEventListener('click', function(){
+        Array.prototype.forEach.call(btns, function(x){
+          var on = x === b;
+          x.classList.toggle('on', on);
+          x.setAttribute('aria-selected', on ? 'true' : 'false');
+          var pane = document.getElementById(x.dataset.p);
+          if(pane) pane.classList.toggle('on', on);
+        });
+      });
+    });
+  });
+
+  function lsGet(k, def){ try{ var v = JSON.parse(localStorage.getItem(k)); return v === null || v === undefined ? def : v; }catch(e){ return def; } }
+  function lsSet(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+  function shuffle(a){ var r = a.slice(); for(var i = r.length - 1; i > 0; i--){ var j = Math.floor(Math.random() * (i + 1)); var t = r[i]; r[i] = r[j]; r[j] = t; } return r; }
+
+  // ================= v3: order game (п. 16.1 приказа 903н) =================
+  var ORDER = [
+    'Произвести необходимые отключения и (или) отсоединения',
+    'Принять меры против ошибочной или самопроизвольной подачи напряжения на место работы',
+    'Вывесить запрещающие плакаты на приводах и ключах управления',
+    'Проверить отсутствие напряжения на токоведущих частях',
+    'Установить переносное заземление (включить заземляющие ножи)',
+    'Вывесить указательные плакаты «Заземлено», при необходимости ограждения и предупреждающие плакаты'
+  ];
+  var ordPool = document.getElementById('ordPool'), ordPicked = document.getElementById('ordPicked'), ordMsg = document.getElementById('ordMsg');
+  var ordNext = 0;
+  function ordInit(){
+    ordNext = 0; ordPool.textContent = ''; ordPicked.textContent = ''; ordMsg.textContent = 'Какой шаг идёт первым?'; ordMsg.className = 'og-msg';
+    shuffle(ORDER.map(function(t, i){ return i; })).forEach(function(i){
+      var b = mk('button', 'og-btn', ORDER[i]); b.type = 'button';
+      b.addEventListener('click', function(){
+        if(i === ordNext){
+          b.disabled = true; ordPicked.appendChild(mk('li', '', ORDER[i])); ordNext++;
+          if(ordNext === ORDER.length){ ordMsg.textContent = 'Верно! Порядок как в п. 16.1 приказа № 903н.'; ordMsg.className = 'og-msg ok'; }
+          else{ ordMsg.textContent = 'Верно. Что дальше?'; ordMsg.className = 'og-msg ok'; }
+        }else{
+          ordMsg.textContent = 'Пока не этот шаг. Подумай, что должно быть сделано раньше.'; ordMsg.className = 'og-msg err';
+          b.classList.add('bad'); setTimeout(function(){ b.classList.remove('bad'); }, 700);
+        }
+      });
+      ordPool.appendChild(b);
+    });
+  }
+  document.getElementById('ordReset').addEventListener('click', ordInit);
+  ordInit();
+
+  // ================= v3: checklists =================
+  function buildChecklist(boxId, items, barId, txtId, msgs){
+    var box = document.getElementById(boxId), bar = document.getElementById(barId), txt = document.getElementById(txtId);
+    var key = 'guide-cl-' + box.dataset.key; var st = lsGet(key, {});
+    function upd(){
+      var n = 0; items.forEach(function(t, i){ if(st[i]) n++; });
+      var pct = Math.round(n / items.length * 100);
+      bar.style.width = pct + '%';
+      txt.textContent = msgs(n, items.length);
+    }
+    items.forEach(function(t, i){
+      var lab = mk('label', 'cl-item' + (st[i] ? ' on' : ''));
+      var cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = !!st[i];
+      cb.addEventListener('change', function(){ st[i] = cb.checked; lab.classList.toggle('on', cb.checked); lsSet(key, st); upd(); });
+      lab.appendChild(cb); lab.appendChild(mk('span', '', t)); box.appendChild(lab);
+    });
+    upd();
+  }
+  buildChecklist('ppeCheck', [
+    'Нет видимых повреждений: трещин, проколов, загрязнений, влаги',
+    'Есть клеймо или штамп об испытаниях, срок испытаний не истёк',
+    'Изделие подходит по классу напряжения установки (смотри маркировку)',
+    'Перчатки проверены на проколы (скручиванием) перед надеванием',
+    'Указатель напряжения проверен на заведомо исправной установке или встроенным тестом',
+    'Подозрение на неисправность — СИЗ не применяю и сообщаю ответственному'
+  ], 'ppeBar', 'ppeTxt', function(n, t){ return n === t ? 'Всё проверено — можно приступать, если выполнены остальные требования допуска.' : 'Проверено ' + n + ' из ' + t + '. Правило: сомневаешься — не применяй.'; });
+  buildChecklist('readyCheck', [
+    'Готов работать по сменному графику, включая ночные смены',
+    'Спокойно отношусь к работе на открытом воздухе в любую погоду',
+    'Готов соблюдать регламенты, даже когда «кажется, что можно проще»',
+    'Готов к командировкам и выездам на объекты',
+    'Умею читать схемы или готов этому учиться',
+    'Готов проходить медосмотры и проверку знаний',
+    'Умею работать в бригаде и слушать старших по допуску',
+    'Готов учиться постоянно: нормы и оборудование обновляются'
+  ], 'readyBar', 'readyTxt', function(n, t){
+    if(n >= 7) return 'Согласен с ' + n + ' из ' + t + ': условия отрасли тебе в целом близки.';
+    if(n >= 4) return 'Согласен с ' + n + ' из ' + t + ': часть условий вызывает вопросы — обсуди их на практике с наставником.';
+    return 'Согласен с ' + n + ' из ' + t + ': присмотрись к направлениям с более спокойным режимом (проект, охрана труда) — но это лишь ориентир.';
+  });
+
+  // ================= v3: signs =================
+  var SIGNS = [
+    {t:'НЕ ВКЛЮЧАТЬ!', s:'Работают люди', c:'#C62828', info:'Запрещающий плакат. Вывешивают на приводах ручного и ключах дистанционного управления коммутационными аппаратами — чтобы никто не подал напряжение на место работы (п. 16.1 приказа № 903н).'},
+    {t:'НЕ ВКЛЮЧАТЬ!', s:'Работа на линии', c:'#C62828', info:'Запрещающий плакат для случая, когда люди работают на линии. Место и порядок вывешивания определяют правила и оперативный персонал.'},
+    {t:'НЕ ОТКРЫВАТЬ!', s:'Работают люди', c:'#C62828', info:'Запрещающий плакат, как правило, для запорной арматуры. Не снимай и не переставляй плакаты без разрешения того, кто их вывесил.'},
+    {t:'СТОЙ!', s:'Напряжение', c:'#B71C1C', info:'Предупреждающий плакат: вывешивают на ограждениях и у токоведущих частей, оставшихся под напряжением (п. 16.1).'},
+    {t:'РАБОТАТЬ ЗДЕСЬ', s:'', c:'#2E7D32', info:'Предписывающий плакат: показывает подготовленное место, где разрешена работа. Работать можно только там, где он вывешен.'},
+    {t:'ЗАЗЕМЛЕНО', s:'', c:'#1565C0', info:'Указательный плакат: вывешивают после установки заземления (п. 16.1). Означает, что здесь заземление наложено — не снимать.'}
+  ];
+  var signsGrid = document.getElementById('signsGrid'), signInfo = document.getElementById('signInfo');
+  SIGNS.forEach(function(sg, idx){
+    var b = mk('button', 'sign-btn'); b.type = 'button';
+    var svgNS = 'http://www.w3.org/2000/svg';
+    var svg = document.createElementNS(svgNS, 'svg'); svg.setAttribute('viewBox', '0 0 150 100'); svg.setAttribute('role', 'img'); svg.setAttribute('aria-label', sg.t + ' ' + sg.s);
+    function el(n, a){ var e = document.createElementNS(svgNS, n); for(var k in a){ e.setAttribute(k, a[k]); } return e; }
+    svg.appendChild(el('rect', {x:2, y:2, width:146, height:96, rx:8, fill:'#FFFFFF', stroke:sg.c, 'stroke-width':4}));
+    svg.appendChild(el('rect', {x:2, y:2, width:146, height:36, rx:8, fill:sg.c}));
+    svg.appendChild(el('rect', {x:2, y:20, width:146, height:18, fill:sg.c}));
+    var t1 = el('text', {x:75, y:27, 'text-anchor':'middle', 'font-size':sg.t.length > 12 ? 15 : 17, 'font-weight':'bold', fill:'#FFFFFF', 'font-family':'Arial,sans-serif'}); t1.textContent = sg.t; svg.appendChild(t1);
+    if(sg.s){ var t2 = el('text', {x:75, y:72, 'text-anchor':'middle', 'font-size':17, 'font-weight':'bold', fill:'#222', 'font-family':'Arial,sans-serif'}); t2.textContent = sg.s; svg.appendChild(t2); }
+    else if(sg.t === 'ЗАЗЕМЛЕНО'){ svg.appendChild(el('path', {d:'M75 46v22M56 68h38M63 76h24M70 84h10', stroke:sg.c, 'stroke-width':5, 'stroke-linecap':'round', fill:'none'})); }
+    else{ svg.appendChild(el('path', {d:'M54 68l14 14 28-32', stroke:sg.c, 'stroke-width':8, 'stroke-linecap':'round', 'stroke-linejoin':'round', fill:'none'})); }
+    b.appendChild(svg); b.appendChild(mk('span', '', sg.t.charAt(0) + sg.t.slice(1).toLowerCase() + (sg.s ? ' ' + sg.s.toLowerCase() : '')));
+    b.addEventListener('click', function(){
+      Array.prototype.forEach.call(signsGrid.children, function(c){ c.classList.remove('on'); });
+      b.classList.add('on'); signInfo.textContent = sg.info;
+    });
+    signsGrid.appendChild(b);
+  });
+
+  // ================= v3: first aid =================
+  [
+    ['Сначала своя безопасность.', ' Не прикасайся к пострадавшему, пока он под действием тока: можешь стать вторым пострадавшим.'],
+    ['Освободи от действия тока.', ' Быстро отключи напряжение. Если нельзя мгновенно — отведи или оттащи пострадавшего, используя сухие изолирующие предметы и средства защиты, не касаясь тела голыми руками.'],
+    ['Вызови помощь.', ' 103 или 112; попроси кого-то из коллег позвать ответственного и принести аптечку.'],
+    ['Проверь сознание и дыхание.', ' Позови, аккуратно потряси за плечи; оцени, дышит ли человек.'],
+    ['Нет дыхания — начинай сердечно-лёгочную реанимацию,', ' если обучен: чередуй 30 надавливаний на грудину и 2 вдоха, темп около 100–120 в минуту, пока не приедет скорая или не появятся признаки жизни.'],
+    ['Не оставляй без наблюдения.', ' Даже если самочувствие хорошее, после поражения током нужен врач.']
+  ].forEach(function(r){
+    var li = mk('li', ''); li.appendChild(mk('b', '', r[0])); li.appendChild(document.createTextNode(r[1]));
+    document.getElementById('aidList').appendChild(li);
+  });
+
+  // ================= v3: simulator =================
+  var SIM = [
+    {q:'Ты пришёл на подстанцию, дверь в распредустройство открыта, рядом никого нет.', o:['Зайти и осмотреться — ты же на практике','Не заходить и сообщить ответственному или оперативному персоналу','Закрыть дверь и уйти, никому не говоря'], a:1, e:'Вход в электроустановку без допуска и сопровождения запрещён. Нужно сообщить тому, кто отвечает за объект.'},
+    {q:'Коллега просит «быстро подержать» провод: «там всё отключено, плакаты не нужны».', o:['Подержать — он опытнее','Отказаться: отключение подтверждается проверкой и подготовкой места, а не словами','Подержать, но в перчатках'], a:1, e:'Безопасность обеспечивают технические мероприятия по порядку (п. 16.1), включая проверку отсутствия напряжения. Слова их не заменяют.'},
+    {q:'На земле лежит оборвавшийся провод линии.', o:['Подойти и убрать его палкой','Не приближаться, предупредить людей и сообщить диспетчеру или по 112','Накрыть брезентом'], a:1, e:'Рядом с упавшим проводом возможно опасное напряжение на земле. Нужно держать дистанцию, предупредить других и вызвать специалистов.'},
+    {q:'Человека бьёт током, он держится за оборудование.', o:['Схватить его за руку и оттащить','Быстро отключить напряжение или освободить его изолирующими средствами, затем вызвать скорую','Облить водой'], a:1, e:'Голыми руками касаться нельзя. Сначала прекратить действие тока безопасным способом, потом вызвать помощь и оказать первую помощь.'},
+    {q:'У диэлектрических перчаток трещина, но «на один раз сойдёт».', o:['Надеть — нужно срочно','Не применять и заменить, сообщить ответственному','Заклеить изолентой'], a:1, e:'Повреждённые СИЗ не применяют. Ремонт «подручными» средствами не делает их защитными.'},
+    {q:'На приводе выключателя висит плакат «Не включать! Работают люди». Тебе нужно включить.', o:['Снять плакат и включить','Не снимать и не включать, выяснить у того, кто вывесил, или у ответственного','Сдвинуть плакат в сторону'], a:1, e:'Плакат означает, что на месте работают люди. Снимать его может только тот, кто имеет на это право по порядку работ.'}
+  ];
+  var simI = 0, simScore = 0, simLocked = false;
+  var simQ = document.getElementById('simQ'), simOpts = document.getElementById('simOpts'), simExp = document.getElementById('simExp'), simNext = document.getElementById('simNext');
+  function simShow(){
+    simLocked = false; simExp.textContent = ''; simNext.hidden = true;
+    document.getElementById('simCnt').textContent = 'Ситуация ' + (simI + 1) + ' из ' + SIM.length;
+    document.getElementById('simScore').textContent = 'Верно: ' + simScore;
+    var cur = SIM[simI]; simQ.textContent = cur.q; simOpts.textContent = '';
+    cur.o.forEach(function(t, i){
+      var b = mk('button', 'sim-opt', t); b.type = 'button';
+      b.addEventListener('click', function(){
+        if(simLocked) return; simLocked = true;
+        if(i === cur.a){ simScore++; b.classList.add('right'); } else { b.classList.add('wrong'); simOpts.children[cur.a].classList.add('right'); }
+        simExp.textContent = cur.e; document.getElementById('simScore').textContent = 'Верно: ' + simScore;
+        simNext.hidden = false; simNext.textContent = simI === SIM.length - 1 ? 'Итог' : 'Дальше';
+      });
+      simOpts.appendChild(b);
+    });
+  }
+  simNext.addEventListener('click', function(){
+    if(simI < SIM.length - 1){ simI++; simShow(); return; }
+    simOpts.textContent = ''; simNext.hidden = true; simQ.textContent = 'Итог: ' + simScore + ' из ' + SIM.length;
+    simExp.textContent = simScore === SIM.length ? 'Отлично! Но на объекте ориентируйся на инструктаж и приказ № 903н, а не на тренажёр.' : 'Разбери ошибочные ситуации ещё раз и сверься с приказом № 903н.';
+    var again = mk('button', 'btn', 'Пройти заново'); again.type = 'button';
+    again.addEventListener('click', function(){ simI = 0; simScore = 0; simShow(); }); simOpts.appendChild(again);
+  });
+  simShow();
+
+  // ================= v3: links =================
+  var LINKS = [
+    ['Приказ Минтруда № 903н — текст', 'Правила по охране труда при эксплуатации электроустановок (система «Гарант»)', 'https://base.garant.ru/400164786/', 'ok'],
+    ['Приказ № 903н — pdf', 'Копия приказа на сайте НГТУ', 'https://www.nstu.ru/static_files/63200/Mintrud_Pr_%20903_15.12.2020.pdf', 'ok'],
+    ['КонсультантПлюс', 'Правовая система: сверка действующих редакций', 'https://www.consultant.ru/', 'сайт'],
+    ['Ростехнадзор', 'Федеральная служба: надзор, разъяснения, документы', 'https://www.gosnadzor.ru/', 'сайт'],
+    ['Минэнерго России', 'Министерство энергетики: отраслевые документы', 'https://minenergo.gov.ru/', 'сайт'],
+    ['Россети', 'Электросетевой холдинг, раздел о карьере ищите на сайте', 'https://www.rosseti.ru/', 'сайт'],
+    ['РусГидро', 'Гидроэнергетика, карьера и программы для студентов', 'https://www.rushydro.ru/', 'сайт'],
+    ['Интер РАО', 'Энергохолдинг: генерация и сбыт', 'https://www.interrao.ru/', 'сайт'],
+    ['Системный оператор', 'Диспетчерское управление ЕЭС России', 'https://www.so-ups.ru/', 'сайт'],
+    ['Stepik', 'Российская платформа открытых курсов', 'https://stepik.org/', 'платформа'],
+    ['hh.ru', 'Вакансии и практики: поиск по «электромонтёр», «РЗА»', 'https://hh.ru/search/vacancy?text=%D1%8D%D0%BB%D0%B5%D0%BA%D1%82%D1%80%D0%BE%D0%BC%D0%BE%D0%BD%D1%82%D0%B5%D1%80', 'поиск']
+  ];
+  var lg = document.getElementById('linksGrid');
+  LINKS.forEach(function(l){
+    var a = mk('a', 'lk'); a.href = l[2]; a.target = '_blank'; a.rel = 'noopener';
+    a.appendChild(mk('b', '', l[0])); a.appendChild(mk('span', '', l[1])); a.appendChild(mk('em', l[3] === 'ok' ? 'ok' : '', l[3] === 'ok' ? '✓ открывалась при проверке' : l[3]));
+    lg.appendChild(a);
+  });
+  function chipLinks(id, arr, base){
+    var box = document.getElementById(id);
+    arr.forEach(function(q){ var a = mk('a', '', q); a.href = base + encodeURIComponent(q); a.target = '_blank'; a.rel = 'noopener'; box.appendChild(a); });
+  }
+  chipLinks('photoLinks', ['Силовой трансформатор', 'Масляный выключатель', 'Разъединитель', 'Закрытое распределительное устройство', 'Релейный шкаф РЗА', 'Опора ЛЭП', 'Диэлектрические перчатки', 'Указатель напряжения'], 'https://yandex.ru/images/search?text=');
+  chipLinks('videoSafety', ['Электробезопасность для начинающих', 'Первая помощь при поражении электрическим током', 'Наряд-допуск как оформляется'], 'https://rutube.ru/search/?query=');
+  chipLinks('videoTech', ['Как читать однолинейную схему', 'Оперативные переключения подстанция', 'Релейная защита основы'], 'https://rutube.ru/search/?query=');
+
+  // ================= v3: diagnostics =================
+  var AX_NAME = {field:'Практика на объекте', office:'Расчёты и проекты', ops:'Оперативные решения', rules:'Регламенты и контроль'};
+  var AX_PROF = {field:{monter:3, pnr:2, master:1}, office:{proj:3, asutp:2, rza:1}, ops:{disp:3, rza:2, monter:1}, rules:{ot:3, audit:2, master:1}};
+  var AX_DESC = {
+    field:'Тебе ближе практическая, объектовая работа — начни с обходов, осмотров и участия в переключениях под наставником.',
+    office:'Расчёты и схемы — твоя сильная сторона. Присмотрись к проектированию и инженерным программам из Модуля 08.',
+    ops:'Тебе подходит работа с высокой ответственностью и быстрыми решениями — диспетчерское управление, оперативные переключения, РЗА.',
+    rules:'Порядок и контроль процессов — твоя зона силы. Присмотрись к охране труда и электробезопасности, аудиту.'
+  };
+  var DQ = [
+    ['Что привлекает больше?', ['field','Работа руками с реальным оборудованием'], ['office','Расчёты, схемы, документация'], ['ops','Быстрые решения под давлением'], ['rules','Порядок, регламенты, контроль']],
+    ['Как ты относишься к сменному графику и ночным дежурствам?', ['ops','Нормально, нравится ритм смен'], ['field','Готов, если это часть настоящей работы'], ['office','Предпочитаю график 5/2'], ['rules','Не критично, важна чёткая структура дня']],
+    ['Что интереснее на первой практике?', ['field','Обходы, осмотры, участие в переключениях'], ['office','Чертежи и расчёты проекта'], ['ops','Наблюдение за диспетчерским пунктом'], ['rules','Как устроен контроль безопасности']],
+    ['Какая часть учёбы давалась легче?', ['ops','Электрические машины и электроснабжение'], ['office','Черчение, ТОЭ, программы'], ['field','Лабораторные и практика'], ['rules','Охрана труда и нормативные дисциплины']],
+    ['Что важнее в будущей работе?', ['office','Расти в экспертизе и проектировании'], ['ops','Ответственность и влияние на результат'], ['field','Разнообразие задач и объектов'], ['rules','Понятная зона ответственности, стабильность']],
+    ['Что делаешь, когда что-то не работает?', ['field','Иду смотреть на месте, разбираю по частям'], ['office','Анализирую схему и ищу причину на бумаге'], ['ops','Действую быстро по алгоритму, потом разбираю'], ['rules','Проверяю, соблюдён ли порядок, что нарушили']],
+    ['Как тебе работа на улице в любую погоду?', ['field','Нормально, даже нравится'], ['office','Лучше в помещении'], ['ops','Если нужно — справлюсь'], ['rules','Допустимо в рамках инструкций']],
+    ['Какой результат работы радует больше?', ['field','Оборудование запущено и работает'], ['office','Расчёт сошёлся, проект принят'], ['ops','Система устояла в критический момент'], ['rules','Нарушений нет, всё по правилам']],
+    ['Как ты работаешь с документами?', ['rules','Люблю аккуратные журналы и формы'], ['office','Люблю чертежи и спецификации'], ['ops','Нужны только критичные данные, быстро'], ['field','Минимум бумаг, больше дела']],
+    ['Как относишься к ответственности за чужую безопасность?', ['rules','Это моя главная задача'], ['ops','Готов принимать решения за смену'], ['field','Готов, работая в бригаде'], ['office','Предпочитаю отвечать за расчёт и документ']],
+    ['Какие задачи по учёбе тебе нравятся?', ['office','Сложные расчёты и моделирование'], ['field','Сборка и наладка стенда'], ['ops','Разбор аварийных ситуаций'], ['rules','Подготовка протоколов и инструкций']],
+    ['Какой коллектив комфортнее?', ['field','Бригада на объекте'], ['office','Небольшой отдел, тихая работа'], ['ops','Смена, где нужна чёткая связь'], ['rules','Структурная служба с понятной иерархией']]
+  ];
+  var dAns = [], dI = 0;
+  var qStepBox = document.getElementById('qStepBox'), qResult = document.getElementById('qResult'), qCounter = document.getElementById('qCounter'), qProg = document.getElementById('qProg');
+  var DKEY = 'guide-diag-v2';
+  function dShow(){
+    qResult.classList.remove('active'); qStepBox.style.display = ''; qCounter.style.display = '';
+    qCounter.textContent = 'Вопрос ' + (dI + 1) + ' из ' + DQ.length; qProg.style.width = Math.round(dI / DQ.length * 100) + '%';
+    qStepBox.textContent = '';
+    var q = DQ[dI]; var box = mk('div', 'q-step active'); box.appendChild(mk('h4', '', q[0]));
+    q.slice(1).forEach(function(o){
+      var b = mk('button', 'q-opt', o[1]); b.type = 'button';
+      b.addEventListener('click', function(){ dAns[dI] = o[0]; dI++; if(dI < DQ.length) dShow(); else dFinish(); });
+      box.appendChild(b);
+    });
+    qStepBox.appendChild(box);
+  }
+  function dResult(counts){
+    var total = 0, k; for(k in AX_NAME){ total += counts[k] || 0; }
+    var best = Object.keys(AX_NAME).sort(function(a, b){ return (counts[b] || 0) - (counts[a] || 0); })[0];
+    var scores = {};
+    Object.keys(AX_PROF).forEach(function(ax){ var share = (counts[ax] || 0) / (total || 1); Object.keys(AX_PROF[ax]).forEach(function(pid){ scores[pid] = (scores[pid] || 0) + share * AX_PROF[ax][pid]; }); });
+    var top = Object.keys(scores).sort(function(a, b){ return scores[b] - scores[a]; }).slice(0, 3);
+    document.getElementById('qProf').textContent = 'Твоё направление: ' + AX_NAME[best];
+    document.getElementById('qDesc').textContent = AX_DESC[best];
+    var ax = document.getElementById('qAxes'); ax.textContent = '';
+    Object.keys(AX_NAME).forEach(function(a){
+      var pct = Math.round((counts[a] || 0) / (total || 1) * 100);
+      var row = mk('div', 'ax-row'); row.appendChild(mk('span', '', AX_NAME[a]));
+      var tr = mk('div', 'ax-track'); var f = document.createElement('i'); f.style.width = pct + '%'; tr.appendChild(f); row.appendChild(tr); row.appendChild(mk('span', '', pct + '%')); ax.appendChild(row);
+    });
+    var tb = document.getElementById('qTop'); tb.textContent = '';
+    top.forEach(function(pid){
+      var p = null; PROFS.forEach(function(x){ if(x.id === pid) p = x; }); if(!p) return;
+      var row = mk('div', 'top3-row'); var d = mk('div'); d.appendChild(mk('b', '', p.title || p.name || pid));
+      var area = p.area || p.sub || ''; if(area) d.appendChild(mk('span', '', area));
+      row.appendChild(d); var bt = mk('button', 'mini', 'Разбор →'); bt.type = 'button';
+      bt.addEventListener('click', function(){ openProfModal(p); }); row.appendChild(bt); tb.appendChild(row);
+    });
+    qStepBox.style.display = 'none'; qCounter.style.display = 'none'; qProg.style.width = '100%'; qResult.classList.add('active');
+  }
+  function dFinish(){
+    var counts = {}; dAns.forEach(function(a){ counts[a] = (counts[a] || 0) + 1; });
+    lsSet(DKEY, counts); dResult(counts);
+  }
+  function dRestart(){ dAns = []; dI = 0; dShow(); }
+  document.getElementById('qRestart').addEventListener('click', dRestart);
+  document.getElementById('qReset').addEventListener('click', dRestart);
+  document.getElementById('qBack').addEventListener('click', function(){ if(qResult.classList.contains('active')){ dAns.pop(); dI = DQ.length - 1; dShow(); } else if(dI > 0){ dI--; dAns.length = dI; dShow(); } });
+  var savedD = lsGet(DKEY, null);
+  if(savedD && typeof savedD === 'object'){ dResult(savedD); } else { dShow(); }
+})();
+</script>
+</body>
+</html>
